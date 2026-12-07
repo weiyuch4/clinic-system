@@ -1316,6 +1316,7 @@ tbody tr:last-child td { border-bottom: none; }
 .sal-part-ot-chk input { cursor: pointer; width: 14px; height: 14px; }
 .sal-part-rate-note { font-size: 12px; color: var(--text-3); padding: 0 0 10px; display: none; }
 #sal-nurse-pane.mode-part .sal-part-rate-note { display: block; }
+#sal-nurse-pane:not(.mode-part) .sal-part-only { display: none !important; }
 
 /* Page layout: inputs on the left, a live pay slip on the right (sticky) */
 .sal-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
@@ -2242,6 +2243,7 @@ select.lfi{-webkit-appearance:none;appearance:none;padding-right:30px;height:var
         <div class="card-head">
           <span class="card-title" id="sal-ot-card-title">加班記錄</span>
           <span class="card-spacer"></span>
+          <button class="btn-sm sal-part-only" onclick="fillPartFromSchedule()">從排班表帶入</button>
           <button class="btn-sm" onclick="toggleImportPanel()">匯入護理師記錄</button>
           <button class="btn-sm" onclick="toggleBatchPanel()">批量新增</button>
           <button class="btn-sm" onclick="addOtRow()">＋ 新增</button>
@@ -2299,7 +2301,7 @@ select.lfi{-webkit-appearance:none;appearance:none;padding-right:30px;height:var
               <button class="btn-sm" style="margin-left:auto" onclick="applyBatch()">加入這些日期</button>
             </div>
           </div>
-          <div class="sal-ot-list" id="sal-ot-list" data-empty="本月沒有加班。按「＋ 新增」逐筆輸入，或從護理師的加班記錄匯入。"></div>
+          <div class="sal-ot-list" id="sal-ot-list" data-empty="本月還沒有記錄。按「＋ 新增」逐筆輸入，或用上方按鈕匯入。"></div>
         </div>
       </div>
 
@@ -6857,6 +6859,28 @@ function applyImport(replace) {
   renderOtRows();
   $('sal-import-panel').style.display = 'none';
   _importedLogs = [];
+}
+
+// 兼職: add every shift she has on the 排班表 this month (病假 slots skipped, rows already here kept).
+async function fillPartFromSchedule() {
+  const nurse = $('sal-nurse').value;
+  if (!nurse) { Layout.showToast('請先選擇護理師'); return; }
+  let shifts;
+  try { ({ shifts } = await api(`/api/schedule/month?month=${salMonthStr()}`)); }
+  catch (_) { Layout.showToast('排班表載入失敗，請再試一次'); return; }
+  const have = new Set(_salOtRows.map(r => `${r.date} ${r.start} ${r.end}`));
+  const add = shifts
+    .filter(s => s.nurse === nurse && s.start_time && s.end_time && !s.leave)
+    .map(s => ({ date: s.shift_date, start: s.start_time, end: s.end_time, isOt: false }))
+    .filter(r => !have.has(`${r.date} ${r.start} ${r.end}`));
+  if (!add.length) {
+    Layout.showToast(have.size ? '排班表的班都已經在清單裡' : `排班表 ${salMonthStr()} 沒有 ${nurse} 的班`);
+    return;
+  }
+  _salOtRows = [..._salOtRows, ...add].sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+  renderOtRows();
+  const h = add.reduce((t, r) => t + calcMinutes(r.start, r.end), 0) / 60;
+  Layout.showToast(`已帶入 ${add.length} 個時段，共 ${fmtH(h)} 小時；加班的時段請勾「加班」`);
 }
 
 function toggleBatchPanel() {
