@@ -2258,7 +2258,7 @@ select.lfi{-webkit-appearance:none;appearance:none;padding-right:30px;height:var
               <label class="sal-inline-field">約定每日工時
                 <input type="number" id="sal-agreed-h" class="sal-num" min="0.5" max="12" step="0.5" value="4" oninput="onAgreedHours()"> 小時
               </label>
-              <span class="sal-hint">每天超過的時數自動算加班</span>
+              <span class="sal-hint" id="sal-part-ot-hint"></span>
             </div>
             <div id="sal-part-sum" class="sal-part-sum"></div>
           </div>
@@ -3625,6 +3625,12 @@ select.lfi{-webkit-appearance:none;appearance:none;padding-right:30px;height:var
     <div class="field"><label class="field-label" for="pay-license">執照津貼（元）</label><input id="pay-license" class="lfi" type="number" min="0" step="1" oninput="updatePayDerived()"></div>
     <div class="field"><label class="field-label" for="pay-float_base">浮動獎金基數（元，扣除周六加班費後發放）</label><input id="pay-float_base" class="lfi" type="number" min="0" step="1" oninput="updatePayDerived()"></div>
     <div class="field"><label class="field-label" for="pay-part_rate">兼職時薪（元/h）</label><input id="pay-part_rate" class="lfi" type="number" min="1" step="1" oninput="updatePayDerived()"></div>
+    <div class="field"><label class="field-label" for="pay-part_hours">兼職約定每日工時（小時，新護理師的預設值）</label><input id="pay-part_hours" class="lfi" type="number" min="1" max="12" step="1" oninput="updatePayDerived()"></div>
+    <div class="field"><label class="field-label" for="pay-part_ot_after_agreed">兼職加班從何時起算</label>
+      <select id="pay-part_ot_after_agreed" class="lfi" onchange="updatePayDerived()">
+        <option value="1">超過約定每日工時就算加班（比法律優待）</option>
+        <option value="0">超過每日 8 小時才算加班（勞基法最低標準）</option>
+      </select></div>
     <div id="pay-derived" style="font-size:12px;color:var(--text-2);line-height:1.6"></div>
     <div id="pay-err" style="display:none;color:var(--red);font-size:12px;margin-top:8px"></div>
     <div class="modal-actions">
@@ -6055,7 +6061,7 @@ async function copyLastWeek() {
 
 // Pay amounts come from clinic settings (薪資預設值). Each saved slip keeps a copy in
 // ot_entries.pay; slips saved before that existed were calculated with PAY_LEGACY.
-const PAY_LEGACY = { base: 30500, license: 2000, attendance: 2000, float_base: 7500, part_rate: 250 };
+const PAY_LEGACY = { base: 30500, license: 2000, attendance: 2000, float_base: 7500, part_rate: 250, part_hours: 4, part_ot_after_agreed: 1 };
 let _clinicPay = { ...PAY_LEGACY };
 let _salPay = _clinicPay;  // amounts the nurse slip on screen is calculated with
 const payFullMonthly = p => p.base + p.attendance + p.license + p.float_base;  // sick/proration base (42,000)
@@ -6063,11 +6069,13 @@ const payOtRate      = p => Math.round(payFullMonthly(p) / 240);             // 
 const payPartOtRate  = p => p.part_rate * 1.34;
 const payPartOt2Rate = p => p.part_rate * 1.67;
 
-// 兼職 pay. With agreed daily hours (agreedH > 0), each day's first agreedH hours are regular,
-// the next 2 hours are overtime ×1.34 and anything beyond ×1.67 (Jeff: anything over her agreed
-// hours is overtime; the tiers follow 勞基法 §24, counted from her agreed hours, so they are never
-// below the law's minimum, which only starts after 8 h). Slips saved before this have no agreedH:
-// they keep the per-row 加班 tick at ×1.34 so reprints match what was paid.
+// 兼職 pay. With agreed daily hours (agreedH > 0), each day's hours up to the overtime start are
+// regular, the next 2 hours ×1.34 and anything beyond ×1.67 (勞基法 §24 tiers). Where overtime
+// starts is a clinic setting (pay.part_ot_after_agreed): 1 = past her agreed hours (better than the
+// law; our clinic), 0 = past 8 h a day (the law's minimum: hours between her agreed hours and 8 are
+// regular pay, 部分時間工作勞工應行注意事項). Slips saved before this have no agreedH: they keep
+// the per-row 加班 tick at ×1.34 so reprints match what was paid.
+const partOtStart = (pay, agreedH) => pay.part_ot_after_agreed === 0 ? Math.max(agreedH, 8) : agreedH;
 function calcPartPay(rows, pay, agreedH) {
   const r1 = pay.part_rate, r2 = payPartOtRate(pay), r3 = payPartOt2Rate(pay);
   const per = rows.map(() => ({ reg: 0, ot1: 0, ot2: 0 }));
@@ -6079,7 +6087,8 @@ function calcPartPay(rows, pay, agreedH) {
       idx.sort((a, b) => (rows[a].start || '').localeCompare(rows[b].start || '')).forEach(i => {
         let m = calcMinutes(rows[i].start, rows[i].end);
         const take = (cap, key) => { const t = Math.max(0, Math.min(m, cap - used)); per[i][key] += t; used += t; m -= t; };
-        take(agreedH * 60, 'reg'); take(agreedH * 60 + 120, 'ot1'); per[i].ot2 += m; used += m;
+        const start = partOtStart(pay, agreedH) * 60;
+        take(start, 'reg'); take(start + 120, 'ot1'); per[i].ot2 += m; used += m;
       });
     });
   } else {
@@ -6241,13 +6250,15 @@ async function loadClinicPay() {
   try {
     const s = await api('/api/admin/settings');
     _clinicPay = { base: s.pay_base, license: s.pay_license, attendance: s.pay_attendance,
-                   float_base: s.pay_float_base, part_rate: s.pay_part_rate };
+                   float_base: s.pay_float_base, part_rate: s.pay_part_rate,
+                   part_hours: s.pay_part_hours, part_ot_after_agreed: s.pay_part_ot_after_agreed };
   } catch (_) {}
 }
 
 const PAY_FIELDS = [
   ['base', 'pay_base', '底薪'], ['attendance', 'pay_attendance', '全勤獎金'], ['license', 'pay_license', '執照津貼'],
   ['float_base', 'pay_float_base', '浮動獎金基數'], ['part_rate', 'pay_part_rate', '兼職時薪'],
+  ['part_hours', 'pay_part_hours', '兼職約定每日工時'], ['part_ot_after_agreed', 'pay_part_ot_after_agreed', '兼職加班起算'],
 ];
 
 function openPaySettings() {
@@ -6273,15 +6284,16 @@ function updatePayDerived() {
   const p = _readPayInputs();
   const ok = PAY_FIELDS.every(([k]) => Number.isInteger(p[k]) && p[k] >= 0);
   $('pay-derived').textContent = ok
-    ? `月薪合計 ${fmtNT(payFullMonthly(p))}（病假與到職日扣款依此計算）・加班基準時薪 ${fmtNT(payOtRate(p))} 元/h・兼職加班時薪 ${fmtNT(Math.ceil(payPartOtRate(p)))} 元/h`
+    ? `月薪合計 ${fmtNT(payFullMonthly(p))}（病假與到職日扣款依此計算）・加班基準時薪 ${fmtNT(payOtRate(p))} 元/h・兼職加班時薪 ${fmtNT(Math.ceil(payPartOtRate(p)))} 元/h（前 2 小時）、${fmtNT(Math.ceil(payPartOt2Rate(p)))} 元/h（之後）`
     : '';
 }
 
 async function savePaySettings() {
   const p = _readPayInputs();
-  const bad = PAY_FIELDS.find(([k]) => !Number.isInteger(p[k]) || p[k] < 0 || ((k === 'base' || k === 'part_rate') && p[k] < 1));
+  const MIN1 = ['base', 'part_rate', 'part_hours'];
+  const bad = PAY_FIELDS.find(([k]) => !Number.isInteger(p[k]) || p[k] < 0 || (MIN1.includes(k) && p[k] < 1));
   if (bad) {
-    $('pay-err').textContent = `請輸入有效的${bad[2]}（${bad[0] === 'base' || bad[0] === 'part_rate' ? '需大於 0' : '0 或以上'}）`;
+    $('pay-err').textContent = `請輸入有效的${bad[2]}（${MIN1.includes(bad[0]) ? '需大於 0' : '0 或以上'}）`;
     $('pay-err').style.display = '';
     return;
   }
@@ -6618,7 +6630,7 @@ let _salEditingId = null;  // null = new record; number = editing existing recor
 // reload history when nurse changes; month changes go through stepSalMonth
 document.addEventListener('change', e => {
   if (e.target.id === 'sal-nurse') {
-    $('sal-agreed-h').value = localStorage.getItem('sal_agreed_h_' + e.target.value) || 4;
+    $('sal-agreed-h').value = localStorage.getItem('sal_agreed_h_' + e.target.value) || _clinicPay.part_hours || 4;
     renderOtRows();
     setEditingRecord(null);
     loadSalaryHistory();
@@ -8199,6 +8211,9 @@ function recalcSalary() {
 
   const partNote = `兼職時薪：${fmtNT(_salPay.part_rate)} 元/h（一般）；加班前 2 小時 ${fmtNT(Math.ceil(payPartOtRate(_salPay)))} 元/h（× 1.34），之後 ${fmtNT(Math.ceil(payPartOt2Rate(_salPay)))} 元/h（× 1.67）`;
   $('sal-part-rate-note').textContent = partNote;
+  $('sal-part-ot-hint').textContent = _salPay.part_ot_after_agreed === 0
+    ? '每天超過 8 小時的部分自動算加班（約定工時到 8 小時之間按一般時薪）'
+    : '每天超過約定工時的部分自動算加班';
   $('sal-base').textContent = fmtNT(_salPay.base);
   $('sal-license-amt').textContent = _salPay.license > 0 ? fmtNT(_salPay.license) : '—';
 
