@@ -1317,6 +1317,9 @@ tbody tr:last-child td { border-bottom: none; }
 .sal-part-rate-note { font-size: 12px; color: var(--text-3); padding: 0 0 10px; display: none; }
 #sal-nurse-pane.mode-part .sal-part-rate-note { display: block; }
 #sal-nurse-pane:not(.mode-part) .sal-part-only { display: none !important; }
+.sal-part-hours { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.sal-part-sum { font-size: 12.5px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.sal-part-sum:empty { display: none; }
 
 /* Page layout: inputs on the left, a live pay slip on the right (sticky) */
 .sal-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
@@ -2250,6 +2253,15 @@ select.lfi{-webkit-appearance:none;appearance:none;padding-right:30px;height:var
         </div>
         <div class="sal-card-body">
           <div class="sal-part-rate-note" id="sal-part-rate-note"></div>
+          <div class="sal-part-only sal-part-hours">
+            <div class="sal-field-row">
+              <label class="sal-inline-field">約定每日工時
+                <input type="number" id="sal-agreed-h" class="sal-num" min="0.5" max="12" step="0.5" value="4" oninput="onAgreedHours()"> 小時
+              </label>
+              <span class="sal-hint">每天超過的時數自動算加班</span>
+            </div>
+            <div id="sal-part-sum" class="sal-part-sum"></div>
+          </div>
           <div id="sal-import-panel" class="sal-sub-panel" style="display:none">
             <div class="sal-field-row">
               <span class="sal-batch-lbl">護理師</span>
@@ -2500,6 +2512,10 @@ select.lfi{-webkit-appearance:none;appearance:none;padding-right:30px;height:var
         <div class="sal-row">
           <span class="sal-label" id="sal-ot-label">一般加班費</span>
           <span class="sal-amount" id="sal-ot-total">0</span>
+        </div>
+        <div class="sal-row sal-part-only">
+          <span class="sal-label">加班費</span>
+          <span class="sal-amount" id="sal-part-ot-amt">0</span>
         </div>
         <div class="sal-row">
           <span class="sal-label">不定期獎金</span>
@@ -6045,6 +6061,42 @@ let _salPay = _clinicPay;  // amounts the nurse slip on screen is calculated wit
 const payFullMonthly = p => p.base + p.attendance + p.license + p.float_base;  // sick/proration base (42,000)
 const payOtRate      = p => Math.round(payFullMonthly(p) / 240);             // overtime base rate (42,000 ÷ 240 = 175)
 const payPartOtRate  = p => p.part_rate * 1.34;
+const payPartOt2Rate = p => p.part_rate * 1.67;
+
+// 兼職 pay. With agreed daily hours (agreedH > 0), each day's first agreedH hours are regular,
+// the next 2 hours are overtime ×1.34 and anything beyond ×1.67 (Jeff: anything over her agreed
+// hours is overtime; the tiers follow 勞基法 §24, counted from her agreed hours, so they are never
+// below the law's minimum, which only starts after 8 h). Slips saved before this have no agreedH:
+// they keep the per-row 加班 tick at ×1.34 so reprints match what was paid.
+function calcPartPay(rows, pay, agreedH) {
+  const r1 = pay.part_rate, r2 = payPartOtRate(pay), r3 = payPartOt2Rate(pay);
+  const per = rows.map(() => ({ reg: 0, ot1: 0, ot2: 0 }));
+  if (agreedH > 0) {
+    const byDay = {};
+    rows.forEach((r, i) => { if (calcMinutes(r.start, r.end) > 0) (byDay[r.date] = byDay[r.date] || []).push(i); });
+    Object.values(byDay).forEach(idx => {
+      let used = 0;  // minutes already worked that day
+      idx.sort((a, b) => (rows[a].start || '').localeCompare(rows[b].start || '')).forEach(i => {
+        let m = calcMinutes(rows[i].start, rows[i].end);
+        const take = (cap, key) => { const t = Math.max(0, Math.min(m, cap - used)); per[i][key] += t; used += t; m -= t; };
+        take(agreedH * 60, 'reg'); take(agreedH * 60 + 120, 'ot1'); per[i].ot2 += m; used += m;
+      });
+    });
+  } else {
+    rows.forEach((r, i) => { const m = calcMinutes(r.start, r.end); if (m > 0) per[i][r.isOt ? 'ot1' : 'reg'] = m; });
+  }
+  const sum = k => per.reduce((t, x) => t + x[k], 0) / 60;
+  const regH = sum('reg'), ot1H = sum('ot1'), ot2H = sum('ot2');
+  return { per, regH, ot1H, ot2H, rates: [r1, r2, r3], auto: agreedH > 0,
+           regRaw: regH * r1, otRaw: ot1H * r2 + ot2H * r3,
+           days: new Set(rows.filter(r => r.date && calcMinutes(r.start, r.end) > 0).map(r => r.date)).size };
+}
+const partRowNote = (x, rates) => {
+  const parts = [['一般', x.reg, rates[0]], ['加班', x.ot1, rates[1]], ['加班', x.ot2, rates[2]]].filter(p => p[1] > 0);
+  return parts.map(([n, m, r]) => `${n} ${fmtH(m / 60)}h × ${fmtNT(r)}`).join('＋') +
+    ` → ${fmtNT(Math.ceil(parts.reduce((t, [, m, r]) => t + m / 60 * r, 0)))} 元`;
+};
+const salAgreedH = () => parseFloat(($('sal-agreed-h') || {}).value) || 0;
 // 全勤獎金 after sick days: always divide by 30 regardless of month
 const payAttendance  = (p, sickDays) => sickDays > 0
   ? Math.max(0, Math.round(p.attendance * (30 - sickDays) / 30))
@@ -6566,6 +6618,8 @@ let _salEditingId = null;  // null = new record; number = editing existing recor
 // reload history when nurse changes; month changes go through stepSalMonth
 document.addEventListener('change', e => {
   if (e.target.id === 'sal-nurse') {
+    $('sal-agreed-h').value = localStorage.getItem('sal_agreed_h_' + e.target.value) || 4;
+    renderOtRows();
     setEditingRecord(null);
     loadSalaryHistory();
     loadYearlySickDays();
@@ -6609,6 +6663,7 @@ function _currentSalaryPayload() {
     total,
     sick_days:   parseFloat(($('sal-sick-days') || {}).value) || 0,
     ot_entries:  JSON.stringify({mode: _salMode, rows: _salOtRows, bonus: bonusCfg, extras: _salExtras,
+                  agreed_hours: isPart ? salAgreedH() : 0,
                   labor_ins: parseInt(($('sal-labor-ins')||{}).value)||0,
                   health_ins: parseInt(($('sal-health-ins')||{}).value)||0,
                   pension: parseInt(($('sal-pension')||{}).value)||0,
@@ -6663,6 +6718,7 @@ function loadSalaryRecord(record) {
   // recalculate with the amounts this slip was saved with, not today's settings
   _salPay = parsed.pay || PAY_LEGACY;
   _salOtRows = Array.isArray(raw) ? raw : (raw.rows || []);
+  $('sal-agreed-h').value = parsed.agreed_hours || '';
   setSalMode(parsed.mode || 'full');
 
   // restore attendance checkbox
@@ -6861,6 +6917,13 @@ function applyImport(replace) {
   _importedLogs = [];
 }
 
+// Agreed daily hours are remembered per nurse for her next slip; blank = old per-row 加班 ticks.
+function onAgreedHours() {
+  const nurse = $('sal-nurse').value, h = salAgreedH();
+  if (nurse && h > 0) localStorage.setItem('sal_agreed_h_' + nurse, h);
+  renderOtRows();
+}
+
 // 兼職: add every shift she has on the 排班表 this month (病假 slots skipped, rows already here kept).
 async function fillPartFromSchedule() {
   const nurse = $('sal-nurse').value;
@@ -6880,7 +6943,7 @@ async function fillPartFromSchedule() {
   _salOtRows = [..._salOtRows, ...add].sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
   renderOtRows();
   const h = add.reduce((t, r) => t + calcMinutes(r.start, r.end), 0) / 60;
-  Layout.showToast(`已帶入 ${add.length} 個時段，共 ${fmtH(h)} 小時；加班的時段請勾「加班」`);
+  Layout.showToast(`已帶入 ${add.length} 個時段，共 ${fmtH(h)} 小時`);
 }
 
 function toggleBatchPanel() {
@@ -7529,19 +7592,10 @@ function _buildNurseSlipItems(parsed, rec) {
   const pay = parsed.pay || PAY_LEGACY;
   const items = [];
   if (isPart) {
-    const PART_RATE = pay.part_rate, PART_OT_RATE = payPartOtRate(pay);
     const rows = parsed.rows || [];
-    let partRegular = 0, partOt = 0;
-    const workDays = new Set();
-    rows.forEach(r => {
-      const mins = calcMinutes(r.start, r.end);
-      if (mins <= 0) return;
-      const h = mins / 60;
-      if (r.isOt) partOt += h * PART_OT_RATE; else partRegular += h * PART_RATE;
-      if (r.date) workDays.add(r.date);
-    });
-    partRegular = Math.ceil(partRegular); partOt = Math.ceil(partOt);
-    const pd = workDays.size || rows.length;
+    const pp = calcPartPay(rows, pay, parsed.agreed_hours || 0);
+    const partRegular = Math.ceil(pp.regRaw), partOt = Math.ceil(pp.otRaw);
+    const pd = pp.days || rows.length;
     if (pd > 0) items.push({ label: '工作天數', display: `${pd} 天` });
     if (partRegular > 0) items.push({ label: '工時薪資', amount: partRegular });
     if (partOt > 0) items.push({ label: '加班費', amount: partOt });
@@ -7675,10 +7729,8 @@ async function printAllPhPaySlips() {
       let cols = [];
       if (type === 'nurse') {
         if (isPart) {
-          const PART_RATE = pay.part_rate, PART_OT_RATE = payPartOtRate(pay);
-          let partReg = 0, partOt = 0;
-          (p.rows||[]).forEach(r => { const m=calcMinutes(r.start,r.end); if(m<=0)return; const h=m/60; if(r.isOt)partOt+=h*PART_OT_RATE;else partReg+=h*PART_RATE; });
-          partReg=Math.ceil(partReg); partOt=Math.ceil(partOt);
+          const pp = calcPartPay(p.rows || [], pay, p.agreed_hours || 0);
+          const partReg = Math.ceil(pp.regRaw), partOt = Math.ceil(pp.otRaw);
           cols = [
             {g:'薪資',h:'工時薪資',val:v(partReg)},
             {g:'',    h:'加班費',  val:v(partOt)},
@@ -8127,10 +8179,10 @@ function renderOtRows() {
           _SPK_CAL + '<span class="spk-val">' + dv + '</span>' +
         '</button>' +
         timeCells +
-        (isPart
+        (isPart && !salAgreedH()
           ? '<label class="sal-part-ot-chk"><input type="checkbox" id="sal-ot-isot-' + i + '"' + (r.isOt ? ' checked' : '') +
             ' onchange="_salOtRows[' + i + '].isOt=this.checked;recalcSalary()"> 加班</label>'
-          : '<span class="sal-ot-tag" id="sal-ot-tag-' + i + '"></span>') +
+          : isPart ? '' : '<span class="sal-ot-tag" id="sal-ot-tag-' + i + '"></span>') +
         '<span style="color:var(--text-2);font-size:12.5px;font-variant-numeric:tabular-nums;flex:1"' +
               ' id="sal-ot-result-' + i + '"></span>' +
         '<button class="sal-del" onclick="removeOtRow(' + i + ')">\u00d7</button>' +
@@ -8145,26 +8197,22 @@ function recalcSalary() {
   // NOTE: does NOT call renderOtRows() — that would destroy date-pickers.
   // Instead, update only the tag/result spans by id.
 
-  const partNote = `兼職時薪：${fmtNT(_salPay.part_rate)} 元/h（一般）；${fmtNT(Math.ceil(payPartOtRate(_salPay)))} 元/h（加班，${fmtNT(_salPay.part_rate)} × 1.34）`;
+  const partNote = `兼職時薪：${fmtNT(_salPay.part_rate)} 元/h（一般）；加班前 2 小時 ${fmtNT(Math.ceil(payPartOtRate(_salPay)))} 元/h（× 1.34），之後 ${fmtNT(Math.ceil(payPartOt2Rate(_salPay)))} 元/h（× 1.67）`;
   $('sal-part-rate-note').textContent = partNote;
   $('sal-base').textContent = fmtNT(_salPay.base);
   $('sal-license-amt').textContent = _salPay.license > 0 ? fmtNT(_salPay.license) : '—';
 
   if (_salMode === 'part') {
-    const PART_RATE    = _salPay.part_rate;
-    const PART_OT_RATE = payPartOtRate(_salPay);
-    let partPay = 0;
+    const pp = calcPartPay(_salOtRows, _salPay, salAgreedH());
     _salOtRows.forEach((r, i) => {
-      const mins = calcMinutes(r.start, r.end);
       const resEl = document.getElementById(`sal-ot-result-${i}`);
-      if (mins <= 0) { if (resEl) resEl.textContent = ''; return; }
-      const h = mins / 60;
-      const rate = r.isOt ? PART_OT_RATE : PART_RATE;
-      const pay  = h * rate;
-      partPay += pay;
-      if (resEl) resEl.textContent = `${h.toFixed(1)}h × ${fmtNT(rate)} 元/h → ${fmtNT(Math.ceil(pay))} 元`;
+      if (resEl) resEl.textContent = calcMinutes(r.start, r.end) > 0 ? partRowNote(pp.per[i], pp.rates) : '';
     });
-    partPay = Math.ceil(partPay);
+    const partPay = Math.ceil(pp.regRaw + pp.otRaw);
+    const sumEl = $('sal-part-sum');
+    if (sumEl) sumEl.textContent = pp.regH + pp.ot1H + pp.ot2H > 0
+      ? `共 ${pp.days} 天：一般 ${fmtH(pp.regH)}h` + (pp.ot1H ? `，加班 ${fmtH(pp.ot1H)}h（×1.34）` : '') + (pp.ot2H ? `，加班 ${fmtH(pp.ot2H)}h（×1.67）` : '')
+      : '';
     const partLaborIns  = parseInt(($('sal-labor-ins')  || {}).value) || 0;
     const partHealthIns = parseInt(($('sal-health-ins') || {}).value) || 0;
     const partPension   = parseInt(($('sal-pension')    || {}).value) || 0;
@@ -8177,9 +8225,11 @@ function recalcSalary() {
     const partExtrasEl = $('sal-extras-total');
     if (partExtrasEl) partExtrasEl.textContent = (partExtras >= 0 ? '' : '−') + fmtNT(Math.abs(partExtras));
     const partGarn = applyGarnish(partPay + partBonus + partExtras, partLaborIns, partHealthIns);
-    $('sal-ot-total').textContent    = fmtNT(partPay);
+    const partRegPay = Math.ceil(pp.regRaw);
+    $('sal-ot-total').textContent    = fmtNT(partRegPay);
+    $('sal-part-ot-amt').textContent = fmtNT(partPay - partRegPay);
     $('sal-grand-total').textContent = fmtNT(partPay + partBonus + partExtras - partInsDeduct - partGarn) + ' 元';
-    $('sal-hourly-note').textContent = partNote;
+    $('sal-hourly-note').textContent = '';
     return;
   }
 
@@ -8332,18 +8382,9 @@ function printPaySlip() {
 
   let rows = '';
   if (isPart) {
-    const PART_RATE    = _salPay.part_rate;
-    const PART_OT_RATE = payPartOtRate(_salPay);
-    let partRegular = 0, partOt = 0;
-    _salOtRows.forEach(r => {
-      const mins = calcMinutes(r.start, r.end);
-      if (mins <= 0) return;
-      const h = mins / 60;
-      if (r.isOt) partOt += h * PART_OT_RATE;
-      else partRegular += h * PART_RATE;
-    });
-    partRegular = Math.ceil(partRegular);
-    partOt      = Math.ceil(partOt);
+    const pp = calcPartPay(_salOtRows, _salPay, salAgreedH());
+    const partRegular = Math.ceil(pp.regRaw);
+    const partOt      = Math.ceil(pp.otRaw);
     const partDays      = [...new Set(_salOtRows.map(r => r.date).filter(Boolean))].length || _salOtRows.length;
     const partLaborIns  = parseInt(($('sal-labor-ins')  || {}).value) || 0;
     const partHealthIns = parseInt(($('sal-health-ins') || {}).value) || 0;
