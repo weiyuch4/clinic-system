@@ -427,6 +427,9 @@ def admin_update_settings(body: dict, admin: auth.CurrentUser = Depends(auth.req
                     date.fromisoformat(str(v))
                 except ValueError:
                     raise HTTPException(status_code=400, detail=f"{k} 必須為 YYYY-MM-DD 格式或 null")
+        elif k == "pay_part_ot_after_agreed":
+            if v not in (0, 1) or isinstance(v, bool):
+                raise HTTPException(status_code=400, detail=f"{k} 必須為 0 或 1")
         elif k in contacts.CLINIC_SETTINGS_ZERO_OK:
             if not isinstance(v, int) or isinstance(v, bool) or v < 0:
                 raise HTTPException(status_code=400, detail=f"{k} 必須為 0 或正整數")

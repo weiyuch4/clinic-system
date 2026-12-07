@@ -701,6 +701,7 @@ tbody tr:last-child td { border-bottom: none; }
 .bc-money-row {
   display: flex;
   align-items: stretch;
+  height: var(--ctl-h);
   border: 1px solid var(--border-mid);
   border-radius: var(--radius-s);
   overflow: hidden;
@@ -716,7 +717,7 @@ tbody tr:last-child td { border-bottom: none; }
   flex-shrink: 0;
 }
 .bc-money-row input[type=number] {
-  flex: 1; border: none; padding: 7px 10px;
+  flex: 1; border: none; padding: 0 10px; height: 100%;
   font-size: 13px; background: transparent;
   color: var(--text-1); font-family: var(--font);
   font-variant-numeric: tabular-nums;
@@ -1176,7 +1177,9 @@ tbody tr:last-child td { border-bottom: none; }
   color: var(--text-1); cursor: pointer;
 }
 .sal-ot-result { font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums; min-width: 80px; }
-.sal-del { background: none; border: none; color: var(--text-3); font-size: 15px; cursor: pointer; padding: 2px 4px; border-radius: 4px; }
+.sal-del { background: none; border: none; color: var(--text-3); font-size: 15px; cursor: pointer; width: var(--ctl-h); height: var(--ctl-h); padding: 0; border-radius: var(--radius-s); flex-shrink: 0; margin-left: auto; }
+.sal-extra-row { display: flex; align-items: center; gap: 8px; }
+.sal-extra-row .sal-del { margin-left: 0; }
 @media(hover:hover){.sal-del:hover{ color: var(--red); }}
 .sal-hist-del { background: none; border: 1px solid var(--border); border-radius: 5px; color: var(--text-3); font-size: 12px; cursor: pointer; padding: 2px 10px; }
 @media(hover:hover){.sal-hist-del:hover{ color: var(--red); border-color: var(--red); }}
@@ -1187,13 +1190,13 @@ tbody tr:last-child td { border-bottom: none; }
 @media(hover:hover){.sal-ot-entry:hover{ border-color: var(--border-mid); }}
 .sal-date-input {
   border: 1px solid var(--border-mid); border-radius: var(--radius-s);
-  padding: 6px 8px; font: 600 13px/1 var(--font); background: var(--surface);
+  height: var(--ctl-h); padding: 0 8px; font: 600 13px/1 var(--font); background: var(--surface);
   color: var(--text-1); min-width: 130px;
 }
 .sal-date-input:focus { outline: none; border-color: var(--blue); }
 .sal-time-inp {
   border: 1px solid var(--border-mid); border-radius: var(--radius-s);
-  padding: 6px 8px; font: 600 13px/1 var(--font); font-variant-numeric: tabular-nums;
+  height: var(--ctl-h); padding: 0 8px; font: 600 13px/1 var(--font); font-variant-numeric: tabular-nums;
   background: var(--surface); color: var(--text-1); width: 100px;
 }
 .sal-time-inp:focus { outline: none; border-color: var(--blue); }
@@ -1211,12 +1214,21 @@ tbody tr:last-child td { border-bottom: none; }
 .sal-ot-tag.saturday  { background: #EFF6FF; color: var(--blue); }
 .sal-ot-tag.sunday    { background: #F3E8FF; color: #7C3AED; }
 .sal-ot-tag.weekday   { background: #F0FDF4; color: var(--emerald); }
+.sal-ot-tag.saturday, .sal-ot-tag.sunday, .sal-ot-tag.weekday { font-weight: 500; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) .sal-ot-tag.saturday { background: rgba(37,99,235,.16); color: #93C5FD; }
+  :root:not([data-theme=light]) .sal-ot-tag.sunday   { background: rgba(124,58,237,.18); color: #C4B5FD; }
+  :root:not([data-theme=light]) .sal-ot-tag.weekday  { background: rgba(5,150,105,.16); color: #6EE7B7; }
+}
+:root[data-theme=dark] .sal-ot-tag.saturday { background: rgba(37,99,235,.16); color: #93C5FD; }
+:root[data-theme=dark] .sal-ot-tag.sunday   { background: rgba(124,58,237,.18); color: #C4B5FD; }
+:root[data-theme=dark] .sal-ot-tag.weekday  { background: rgba(5,150,105,.16); color: #6EE7B7; }
 /* ── salary row custom pickers ────────────────────────────── */
 .sal-pick-trigger {
   display:inline-flex; align-items:center; gap:6px;
   border:1.5px solid var(--border); border-radius:7px;
   background:var(--card); color:var(--text);
-  font:600 13px/1 var(--font); padding:6px 10px;
+  font:600 13px/1 var(--font); height:var(--ctl-h); padding:0 10px;
   cursor:pointer; text-align:left; white-space:nowrap;
   transition:border-color .12s, box-shadow .12s; user-select:none;
 }
@@ -1262,9 +1274,9 @@ tbody tr:last-child td { border-bottom: none; }
 @media(hover:hover){.stp-opt:hover{ background:var(--g0); }}
 .stp-opt.st-sel { background:#2563EB; color:#fff; font-weight:600; }
 .sal-divider { border: none; border-top: 2px solid var(--text-1); margin: 18px 0 12px; }
-.sal-total-row { display: flex; align-items: baseline; justify-content: space-between; padding: 4px 0; }
+.sal-total-row { display: flex; align-items: baseline; justify-content: space-between; padding: 14px 0 2px; margin-top: 10px; border-top: 1px solid var(--border-mid); }
 .sal-total-label { font-size: 14px; font-weight: 600; color: var(--text-1); }
-.sal-total-amount { font-size: 22px; font-weight: 600; color: var(--blue); font-variant-numeric: tabular-nums; }
+.sal-total-amount { font-size: 24px; font-weight: 600; color: var(--text-1); font-variant-numeric: tabular-nums; }
 .sal-note { font-size: 11.5px; color: var(--text-3); margin-top: 8px; }
 .sal-hist-row {
   display: flex; align-items: center; gap: 14px; padding: 14px 20px;
@@ -1280,7 +1292,7 @@ tbody tr:last-child td { border-bottom: none; }
 .sal-hist-time { font-size: 11px; color: var(--text-3); }
 .sal-hist-actions { display: flex; gap: 6px; align-items: center; }
 .sal-section-head { font-size: 11px; font-weight:500; color: var(--text-3); margin: 16px 0 6px; }
-.sal-body.mode-part .sal-full-only { display: none !important; }
+#sal-nurse-pane.mode-part .sal-full-only { display: none !important; }
 /* 病假 calculation, shown step by step under 病假扣款 */
 .sal-calc {
   margin: 2px 0 10px; padding: 10px 12px;
@@ -1302,8 +1314,74 @@ tbody tr:last-child td { border-bottom: none; }
 .sal-num-w { width: 92px; text-align: right; }
 .sal-part-ot-chk { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-2); white-space: nowrap; cursor: pointer; }
 .sal-part-ot-chk input { cursor: pointer; width: 14px; height: 14px; }
-.sal-part-rate-note { font-size: 12px; color: var(--text-3); padding: 10px 0 4px; display: none; }
-.sal-body.mode-part .sal-part-rate-note { display: block; }
+.sal-part-rate-note { font-size: 12px; color: var(--text-3); padding: 0 0 10px; display: none; }
+#sal-nurse-pane.mode-part .sal-part-rate-note { display: block; }
+#sal-nurse-pane:not(.mode-part) .sal-part-only { display: none !important; }
+.sal-part-hours { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.sal-part-sum { font-size: 12.5px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.sal-part-sum:empty { display: none; }
+
+/* Page layout: inputs on the left, a live pay slip on the right (sticky) */
+.sal-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.sal-who .seg-btn { min-width: 84px; }
+.sal-print-all { display: inline-flex; align-items: center; gap: 10px; }
+.sal-chk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-2); cursor: pointer; white-space: nowrap; }
+.sal-chk input { width: 15px; height: 15px; margin: 0; cursor: pointer; accent-color: var(--blue); }
+.sal-hint { font-size: 12px; color: var(--text-3); }
+.sal-strong { font-size: 13px; font-weight: 600; color: var(--text-1); font-variant-numeric: tabular-nums; }
+.sal-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+.sal-form { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.sal-card-body { padding: 16px 24px 20px; }
+.sal-title-sub { font-size: 12px; font-weight: 400; color: var(--text-3); margin-left: 8px; }
+.sal-sub-panel { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-s); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.sal-ot-list:empty { display: none; }
+.sal-ot-list[data-empty]:empty { display: block; font-size: 13px; color: var(--text-3); }
+.sal-ot-list[data-empty]:empty::before { content: attr(data-empty); }
+/* One labelled field per row: label column + controls, explanation boxes sit under the controls */
+.sal-field { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 6px 16px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+.sal-field:first-child { padding-top: 0; }
+.sal-field:last-child { border-bottom: none; padding-bottom: 0; }
+.sal-field-lbl { align-self: start; min-height: var(--ctl-h); display: flex; flex-direction: column; justify-content: center; font-size: 13px; font-weight: 500; color: var(--text-1); line-height: 1.35; }
+.sal-field-lbl small { font-size: 11.5px; font-weight: 400; color: var(--text-3); }
+.sal-field-body { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.sal-field-body > .sal-calc, .sal-field-body > .sal-li-sick { margin: 0; }
+.sal-field-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: var(--ctl-h); font-size: 13px; color: var(--text-2); }
+.sal-ins-grid { gap: 8px 20px; }
+.sal-sched-hint { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--leave-fg); }
+.sal-text { height: var(--ctl-h); width: 100%; border: 1.5px solid var(--border); border-radius: 7px; padding: 0 10px; font-size: 13px; background: var(--card); color: var(--text); }
+.sal-num:focus, .sal-text:focus { outline: none; border-color: var(--blue); }
+.sal-extras-list:empty { display: none; }
+.sal-extras-list { display: flex; flex-direction: column; gap: 8px; }
+.sal-text-btn { background: none; border: none; font-size: 12px; color: var(--text-3); cursor: pointer; padding: 2px 6px; border-radius: 4px; }
+/* Pay slip */
+.sal-slip { position: sticky; top: 16px; }
+.sal-slip-body { padding: 4px 24px 20px; }
+.sal-slip-group { font-size: 12px; font-weight: 500; color: var(--text-3); padding: 14px 0 2px; }
+.sal-slip .sal-row { padding: 6px 0; border-bottom: none; }
+.sal-slip .sal-label { font-size: 13px; }
+.sal-slip .sal-amount { font-size: 13.5px; font-weight: 500; }
+.sal-slip-period .sal-field-row { flex-wrap: nowrap; }
+.sal-slip-period .sal-pick-trigger { flex: 1; min-width: 0; }
+.sal-slip-none { font-size: 13px; color: var(--text-3); padding: 6px 0; }
+.sal-slip-ded:has(> .sal-row:not([style*="none"])) .sal-slip-none { display: none; }
+#sal-nurse-pane.mode-part .sal-slip-ded:not(:has(> .sal-row:not(.sal-full-only):not([style*="none"]))) .sal-slip-none { display: block; }
+.sal-slip-period { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+.sal-slip-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
+.sal-slip-actions-row { display: flex; gap: 8px; }
+.sal-slip-actions .btn-sm { flex: 1; }
+.sal-edit-badge { font-size: 12px; font-weight: 500; color: var(--blue); }
+@media (max-width: 1180px) {
+  .sal-layout { grid-template-columns: minmax(0, 1fr); }
+  .sal-slip { position: static; }
+}
+@media (max-width: 767px) {
+  .sal-card-body, .sal-slip-body { padding-left: 16px; padding-right: 16px; }
+  .sal-field { grid-template-columns: minmax(0, 1fr); }
+  .sal-field-lbl { min-height: 0; flex-direction: row; justify-content: flex-start; align-items: baseline; gap: 8px; }
+  #salary .card-head { flex-wrap: wrap; row-gap: 8px; }
+  #salary .card-title { white-space: nowrap; }
+  .sal-print-all .sal-hint { display: none; }
+}
 
 /* ── Bonus inline calculator ──────────────────────────────────────────────── */
 .bi-wrap{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px;display:flex;flex-direction:column;gap:10px}
@@ -2130,15 +2208,19 @@ select.lfi{-webkit-appearance:none;appearance:none;padding-right:30px;height:var
 
   <!-- ── 薪資計算 ── -->
   <section id="salary" class="section">
-  <div class="seg-toggle" style="display:flex;margin-bottom:14px">
-    <button id="sal-tab-nurse-btn" class="seg-btn active" onclick="switchSalTab('nurse')" style="flex:1">護理師</button>
-    <button id="sal-tab-pharm-btn" class="seg-btn" onclick="switchSalTab('pharm')" style="flex:1">藥師</button>
-    <span style="display:flex;align-items:center;gap:5px;flex-shrink:0">
-      <label style="display:flex;align-items:center;gap:3px;font-size:12px;cursor:pointer;white-space:nowrap;color:var(--text-2)"><input type="checkbox" id="print-all-nurse" checked> 護理師</label>
-      <label style="display:flex;align-items:center;gap:3px;font-size:12px;cursor:pointer;white-space:nowrap;color:var(--text-2)"><input type="checkbox" id="print-all-pharm" checked> 藥師</label>
-      <button class="btn-sm" onclick="printAllPhPaySlips()" style="white-space:nowrap">列印全月薪資條</button>
-      <button class="btn-sm" onclick="openPaySettings()" style="white-space:nowrap">薪資預設值</button>
-    </span>
+  <div class="sal-top">
+    <div class="seg-toggle sal-who">
+      <button id="sal-tab-nurse-btn" class="seg-btn active" onclick="switchSalTab('nurse')">護理師</button>
+      <button id="sal-tab-pharm-btn" class="seg-btn" onclick="switchSalTab('pharm')">藥師</button>
+    </div>
+    <span class="card-spacer"></span>
+    <div class="sal-print-all">
+      <span class="sal-hint">全月薪資條</span>
+      <label class="sal-chk"><input type="checkbox" id="print-all-nurse" checked> 護理師</label>
+      <label class="sal-chk"><input type="checkbox" id="print-all-pharm" checked> 藥師</label>
+      <button class="btn-sm" onclick="printAllPhPaySlips()">列印</button>
+    </div>
+    <button class="btn-sm" onclick="openPaySettings()">薪資預設值</button>
   </div>
   <div id="sal-nurse-pane">
     <div class="sal-toolbar">
@@ -2155,299 +2237,335 @@ select.lfi{-webkit-appearance:none;appearance:none;padding-right:30px;height:var
         <button class="seg-btn" data-mode="part">兼職</button>
       </div>
     </div>
-    <div class="card">
-      <div class="card-head">
-        <span class="card-title">薪資明細</span>
-        <span class="card-spacer"></span>
-        <button class="btn-sm" onclick="window.print()">列印</button>
-      </div>
-      <div class="sal-body">
 
-        <!-- 固定項目 -->
+    <div class="sal-layout">
+    <div class="sal-form">
+
+      <!-- ① 加班 / 工時 -->
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title" id="sal-ot-card-title">加班記錄</span>
+          <span class="card-spacer"></span>
+          <button class="btn-sm sal-part-only" onclick="fillPartFromSchedule()">從排班表帶入</button>
+          <button class="btn-sm" onclick="toggleImportPanel()">匯入護理師記錄</button>
+          <button class="btn-sm" onclick="toggleBatchPanel()">批量新增</button>
+          <button class="btn-sm" onclick="addOtRow()">＋ 新增</button>
+        </div>
+        <div class="sal-card-body">
+          <div class="sal-part-rate-note" id="sal-part-rate-note"></div>
+          <div class="sal-part-only sal-part-hours">
+            <div class="sal-field-row">
+              <label class="sal-inline-field">約定每日工時
+                <input type="number" id="sal-agreed-h" class="sal-num" min="0.5" max="12" step="0.5" value="4" oninput="onAgreedHours()"> 小時
+              </label>
+              <span class="sal-hint" id="sal-part-ot-hint"></span>
+            </div>
+            <div id="sal-part-sum" class="sal-part-sum"></div>
+          </div>
+          <div id="sal-import-panel" class="sal-sub-panel" style="display:none">
+            <div class="sal-field-row">
+              <span class="sal-batch-lbl">護理師</span>
+              <span id="sal-import-nurse" class="sal-strong">—</span>
+              <span class="sal-batch-lbl">月份</span>
+              <div class="month-picker" style="box-shadow:none;border-color:var(--border)">
+                <button class="mp-btn" onclick="stepImportMonth(-1)">&#8592;</button>
+                <span id="sal-import-month" class="month-display" style="min-width:90px">—</span>
+                <button class="mp-btn" onclick="stepImportMonth(1)">&#8594;</button>
+              </div>
+              <button class="btn-sm" onclick="fetchImportLogs()">載入記錄</button>
+            </div>
+            <div id="sal-import-preview" style="display:none;font-size:12.5px;color:var(--text-2)"></div>
+            <div id="sal-import-actions" style="display:none;gap:8px">
+              <button class="btn-sm" onclick="applyImport(false)">匯入並合併</button>
+              <button class="btn-sm danger" onclick="applyImport(true)">清空並匯入</button>
+            </div>
+          </div>
+          <div class="sal-batch-panel sal-sub-panel" id="sal-batch-panel" style="display:none">
+            <div class="sal-batch-row">
+              <div class="sal-batch-field">
+                <span class="sal-batch-lbl">日期範圍</span>
+                <div class="sal-field-row">
+                  <input type="date" id="bi-batch-from" class="sal-date-input">
+                  <span class="sal-time-sep">~</span>
+                  <input type="date" id="bi-batch-to" class="sal-date-input">
+                </div>
+              </div>
+              <div class="sal-batch-field">
+                <span class="sal-batch-lbl">時間</span>
+                <div class="sal-field-row">
+                  <input type="time" id="bi-batch-start" class="sal-time-inp" value="18:00">
+                  <span class="sal-time-sep">—</span>
+                  <input type="time" id="bi-batch-end" class="sal-time-inp" value="20:00">
+                </div>
+              </div>
+            </div>
+            <div class="sal-batch-row">
+              <span class="sal-batch-lbl">星期幾</span>
+              <div style="display:flex;gap:4px">
+                <button class="sal-day-btn active" data-day="1" onclick="this.classList.toggle('active')">一</button>
+                <button class="sal-day-btn active" data-day="2" onclick="this.classList.toggle('active')">二</button>
+                <button class="sal-day-btn active" data-day="3" onclick="this.classList.toggle('active')">三</button>
+                <button class="sal-day-btn active" data-day="4" onclick="this.classList.toggle('active')">四</button>
+                <button class="sal-day-btn active" data-day="5" onclick="this.classList.toggle('active')">五</button>
+                <button class="sal-day-btn" data-day="6" onclick="this.classList.toggle('active')">六</button>
+                <button class="sal-day-btn" data-day="0" onclick="this.classList.toggle('active')">日</button>
+              </div>
+              <button class="btn-sm" style="margin-left:auto" onclick="applyBatch()">加入這些日期</button>
+            </div>
+          </div>
+          <div class="sal-ot-list" id="sal-ot-list" data-empty="本月還沒有記錄。按「＋ 新增」逐筆輸入，或用上方按鈕匯入。"></div>
+        </div>
+      </div>
+
+      <!-- ② 請假與出勤（全職） -->
+      <div class="card sal-full-only">
+        <div class="card-head"><span class="card-title">出勤與請假</span></div>
+        <div class="sal-card-body">
+          <div class="sal-field">
+            <div class="sal-field-lbl">全勤獎金</div>
+            <div class="sal-field-body">
+              <div class="sal-field-row">
+                <label class="sal-chk"><input type="checkbox" id="sal-attendance-chk" checked onchange="recalcSalary()"> 本月發放</label>
+              </div>
+            </div>
+          </div>
+          <div class="sal-field">
+            <div class="sal-field-lbl">病假<small>勞基法半薪</small></div>
+            <div class="sal-field-body">
+              <div class="sal-field-row">
+                <input type="number" id="sal-sick-days" class="sal-num" min="0" max="30" value="0" step="0.5"
+                  oninput="recalcSalary();loadYearlySickDays()"> 天
+                <span id="sal-sick-yearly" class="sal-hint"></span>
+              </div>
+              <div id="sal-sick-sched" class="sal-sched-hint" style="display:none">
+                <span id="sal-sick-sched-txt"></span>
+                <button type="button" class="btn-sm" onclick="useScheduleSickDays()">帶入</button>
+              </div>
+              <div class="sal-li-sick" id="sal-li-sick" style="display:none">
+                <label><input type="checkbox" id="sal-li-sick-chk" onchange="toggleLiSick()"> 有領勞保普通傷病給付</label>
+                <span id="sal-li-sick-amt-wrap" style="display:none;align-items:center;gap:6px">
+                  <input type="number" id="sal-li-sick-amt" class="sal-num sal-num-w" min="0" step="1" value="0" oninput="recalcSalary()"> 元
+                </span>
+                <span class="sls-hint">住院第4天起由勞保局給付；雇主只需補足到半薪</span>
+              </div>
+              <div class="sal-calc" id="sal-sick-calc" style="display:none"></div>
+            </div>
+          </div>
+          <div class="sal-field">
+            <div class="sal-field-lbl">曠班<small>無正當理由未出勤</small></div>
+            <div class="sal-field-body">
+              <div class="sal-field-row">
+                <button class="btn-sm" onclick="addAbsRow('abs')">＋ 新增曠班時段</button>
+                <label class="sal-inline-field" id="sal-abs-base-wrap" style="display:none">計算用當月工資
+                  <input type="number" id="sal-abs-base" class="sal-num sal-num-w" min="0" step="1" oninput="recalcSalary()"> 元
+                </label>
+              </div>
+              <div class="sal-ot-list" id="sal-abs-list"></div>
+              <div class="sal-calc" id="sal-abs-calc" style="display:none"></div>
+            </div>
+          </div>
+          <div class="sal-field">
+            <div class="sal-field-lbl">到職日調整<small>新進員工</small></div>
+            <div class="sal-field-body">
+              <div class="sal-field-row">
+                <label class="sal-inline-field">月初未出勤
+                  <input type="number" id="sal-unworked-days" class="sal-num" min="0" max="30" value="0" step="1" oninput="recalcSalary()"> 天
+                </label>
+                <span id="sal-prorate-note" class="sal-hint"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ③ 獎金 -->
+      <div class="card">
+        <div class="card-head"><span class="card-title">獎金與其他項目</span></div>
+        <div class="sal-card-body">
+          <div class="sal-field">
+            <div class="sal-field-lbl">不定期獎金<small>依績效評分</small></div>
+            <div class="sal-field-body">
+              <div class="sal-field-row">
+                <button class="btn-sm" id="bi-toggle" onclick="toggleBonusCalc()">計算獎金</button>
+                <span id="bi-summary" class="sal-hint">本月未發</span>
+              </div>
+              <div class="bi-wrap" id="bi-wrap" style="display:none">
+                <div class="bi-row">
+                  <span class="bi-label">計算期間</span>
+                  <div class="sal-field-row">
+                    <input type="date" id="bi-start" class="sal-date-input" style="width:136px" oninput="recalcBonusInline()">
+                    <span class="sal-time-sep">至</span>
+                    <input type="date" id="bi-end" class="sal-date-input" style="width:136px" oninput="recalcBonusInline()">
+                    <span id="bi-days" class="sal-hint"></span>
+                  </div>
+                </div>
+                <div class="bi-row">
+                  <span class="bi-label">獎金金額</span>
+                  <div class="sal-field-row">
+                    <div class="seg-toggle" style="margin:0" id="bi-mode-toggle">
+                      <button class="seg-btn active" data-bmode="fixed" onclick="setBonusMode('fixed')">固定金額</button>
+                      <button class="seg-btn" data-bmode="prorata" onclick="setBonusMode('prorata')">依比例</button>
+                    </div>
+                    <div id="bi-fixed-wrap" class="bc-money-row" style="width:160px">
+                      <span class="bc-currency">NT$</span>
+                      <input type="number" id="bi-fixed-amt" min="0" placeholder="0" oninput="recalcBonusInline()">
+                    </div>
+                    <div id="bi-prorata-wrap" style="display:none;align-items:center;gap:6px;flex-wrap:wrap">
+                      <span class="sal-hint">總額</span>
+                      <div class="bc-money-row" style="width:136px">
+                        <span class="bc-currency">NT$</span>
+                        <input type="number" id="bi-pool" min="0" placeholder="0" oninput="recalcBonusInline()">
+                      </div>
+                      <span class="sal-hint">÷ 基準</span>
+                      <input type="number" id="bi-ref-days" min="1" value="30" class="sal-num" oninput="recalcBonusInline()">
+                      <span class="sal-hint">天</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="bi-row">
+                  <span class="bi-label">績效評分</span>
+                  <div class="bi-score-grid" id="bi-score-grid"></div>
+                </div>
+                <div class="bi-result-bar">
+                  <span class="sal-hint">平均分數 <strong id="bi-avg">100.0%</strong></span>
+                  <span class="sal-hint">計算結果 <strong id="bi-result">—</strong>（自動計入薪資單）</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="sal-field">
+            <div class="sal-field-lbl">其他獎金／扣款<small>負數為扣款</small></div>
+            <div class="sal-field-body">
+              <div class="sal-field-row">
+                <button class="btn-sm" onclick="addSalExtra()">＋ 新增項目</button>
+              </div>
+              <div id="sal-extras-list" class="sal-extras-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ④ 扣款 -->
+      <div class="card">
+        <div class="card-head"><span class="card-title">法定扣款</span></div>
+        <div class="sal-card-body">
+          <div class="sal-field">
+            <div class="sal-field-lbl">勞健保<small>員工自付額</small></div>
+            <div class="sal-field-body">
+              <div class="sal-field-row sal-ins-grid">
+                <label class="sal-inline-field">勞保 <input type="number" id="sal-labor-ins" class="sal-num sal-num-w" min="0" value="0" step="1" oninput="recalcSalary()"> 元</label>
+                <label class="sal-inline-field">健保 <input type="number" id="sal-health-ins" class="sal-num sal-num-w" min="0" value="0" step="1" oninput="recalcSalary()"> 元</label>
+                <label class="sal-inline-field">勞退自提 <input type="number" id="sal-pension" class="sal-num sal-num-w" min="0" value="0" step="1" oninput="recalcSalary()"> 元</label>
+              </div>
+            </div>
+          </div>
+          <div class="sal-field">
+            <div class="sal-field-lbl">法院扣薪<small>執行命令</small></div>
+            <div class="sal-field-body">
+              <div class="sal-field-row">
+                <label class="sal-chk"><input type="checkbox" id="sal-garn-chk" onchange="toggleGarnish()"> 收到法院執行命令</label>
+              </div>
+              <div id="sal-inline-fields" class="sal-field-row" style="display:none">
+                <label class="sal-inline-field">扣押比例 1 /
+                  <input type="number" id="sal-garn-den" class="sal-num" min="1" step="1" value="3" oninput="recalcSalary()">
+                </label>
+                <label class="sal-inline-field">保留生活費
+                  <input type="number" id="sal-garn-floor" class="sal-num sal-num-w" min="0" step="1" value="0" oninput="recalcSalary()"> 元
+                </label>
+              </div>
+              <div class="sal-calc" id="sal-garn-calc" style="display:none"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 薪資單預覽（右側固定） -->
+    <aside class="card sal-slip">
+      <div class="card-head">
+        <span class="card-title">薪資單</span>
+        <span class="card-spacer"></span>
+        <span id="sal-editing-badge" class="sal-edit-badge" style="display:none">編輯已儲存的紀錄</span>
+      </div>
+      <div class="sal-slip-body">
+        <div class="sal-slip-group">應發</div>
         <div class="sal-row sal-full-only">
           <span class="sal-label">底薪</span>
           <span class="sal-amount" id="sal-base">30,500</span>
         </div>
         <div class="sal-row sal-full-only">
-          <span class="sal-label">
-            <input type="checkbox" id="sal-attendance-chk" checked onchange="recalcSalary()">
-            全勤獎金
-          </span>
+          <span class="sal-label">全勤獎金</span>
           <span class="sal-amount" id="sal-attendance-amt">2,000</span>
         </div>
         <div class="sal-row sal-full-only">
           <span class="sal-label">執照費</span>
           <span class="sal-amount" id="sal-license-amt">2,000</span>
         </div>
-
-        <div class="sal-part-rate-note" id="sal-part-rate-note"></div>
-
-        <!-- 加班記錄 (unified) -->
-        <div class="sal-section-head" style="margin-top:18px">
-          加班記錄
-          <button class="btn-sm" style="margin-left:10px;font-size:11px;padding:4px 10px" onclick="addOtRow()">＋ 新增</button>
-          <button class="btn-sm" style="margin-left:6px;font-size:11px;padding:4px 10px" onclick="toggleBatchPanel()">批量新增</button>
-          <button class="btn-sm" style="margin-left:6px;font-size:11px;padding:4px 10px;color:var(--blue)" onclick="toggleImportPanel()">匯入護理師記錄</button>
-        </div>
-        <div id="sal-import-panel" style="display:none;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-s);padding:12px 14px;margin-top:8px;margin-bottom:8px">
-          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-            <span style="font-size:11px;font-weight:500;color:var(--muted)">護理師</span>
-            <span id="sal-import-nurse" style="font-size:13px;font-weight:600;color:var(--text-1)">—</span>
-            <span style="font-size:11px;font-weight:500;color:var(--muted)">月份</span>
-            <div class="month-picker" style="box-shadow:none;border-color:var(--border)">
-              <button class="mp-btn" onclick="stepImportMonth(-1)">&#8592;</button>
-              <span id="sal-import-month" style="font-size:13px;font-weight:600;color:var(--text-1);min-width:90px;text-align:center">—</span>
-              <button class="mp-btn" onclick="stepImportMonth(1)">&#8594;</button>
-            </div>
-            <button class="btn-sm" style="font-size:11px;padding:4px 12px" onclick="fetchImportLogs()">載入記錄</button>
-          </div>
-          <div id="sal-import-preview" style="display:none;margin-top:10px;font-size:12.5px;color:var(--text-2)"></div>
-          <div id="sal-import-actions" style="display:none;margin-top:10px;gap:8px">
-            <button class="btn-sm" style="font-size:11px;padding:4px 12px" onclick="applyImport(false)">匯入並合併</button>
-            <button class="btn-sm" style="font-size:11px;padding:4px 12px;color:var(--red)" onclick="applyImport(true)">清空並匯入</button>
-          </div>
-        </div>
-        <div class="sal-batch-panel" id="sal-batch-panel" style="display:none;margin-top:8px">
-          <div class="sal-batch-row">
-            <div class="sal-batch-field">
-              <span class="sal-batch-lbl">日期範圍</span>
-              <div style="display:flex;align-items:center;gap:6px">
-                <input type="date" id="bi-batch-from" class="sal-date-input">
-                <span style="color:var(--text-3)">~</span>
-                <input type="date" id="bi-batch-to" class="sal-date-input">
-              </div>
-            </div>
-            <div class="sal-batch-field">
-              <span class="sal-batch-lbl">時間</span>
-              <div style="display:flex;align-items:center;gap:6px">
-                <input type="time" id="bi-batch-start" class="sal-time-inp" value="18:00">
-                <span class="sal-time-sep">—</span>
-                <input type="time" id="bi-batch-end" class="sal-time-inp" value="20:00">
-              </div>
-            </div>
-          </div>
-          <div class="sal-batch-row">
-            <span class="sal-batch-lbl">星期幾</span>
-            <div style="display:flex;gap:4px">
-              <button class="sal-day-btn active" data-day="1" onclick="this.classList.toggle('active')">一</button>
-              <button class="sal-day-btn active" data-day="2" onclick="this.classList.toggle('active')">二</button>
-              <button class="sal-day-btn active" data-day="3" onclick="this.classList.toggle('active')">三</button>
-              <button class="sal-day-btn active" data-day="4" onclick="this.classList.toggle('active')">四</button>
-              <button class="sal-day-btn active" data-day="5" onclick="this.classList.toggle('active')">五</button>
-              <button class="sal-day-btn" data-day="6" onclick="this.classList.toggle('active')">六</button>
-              <button class="sal-day-btn" data-day="0" onclick="this.classList.toggle('active')">日</button>
-            </div>
-            <button class="btn-sm" style="margin-left:auto;font-size:11px;padding:4px 12px" onclick="applyBatch()">批量新增</button>
-          </div>
-        </div>
-        <div class="sal-ot-list" id="sal-ot-list" style="margin-bottom:12px"></div>
-
-        <!-- 自動計算小計 -->
-        <div class="sal-row sal-full-only">
-          <span class="sal-label">周六加班費</span>
-          <span class="sal-amount" id="sal-sat-amt">0</span>
-        </div>
         <div class="sal-row sal-full-only">
           <span class="sal-label">浮動獎金</span>
           <span class="sal-amount" id="sal-float-amt">8,000</span>
+        </div>
+        <div class="sal-row sal-full-only">
+          <span class="sal-label">周六加班費</span>
+          <span class="sal-amount" id="sal-sat-amt">0</span>
         </div>
         <div class="sal-row">
           <span class="sal-label" id="sal-ot-label">一般加班費</span>
           <span class="sal-amount" id="sal-ot-total">0</span>
         </div>
-
-        <!-- 不定期獎金 inline calculator -->
-        <div class="sal-section-head" style="margin-top:18px">不定期獎金</div>
-        <div class="bi-wrap" id="bi-wrap">
-          <!-- Period + amount row -->
-          <div class="bi-row">
-            <span class="bi-label">計算期間</span>
-            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-              <input type="date" id="bi-start" class="sal-date-input" style="width:136px" oninput="recalcBonusInline()">
-              <span class="sal-time-sep">至</span>
-              <input type="date" id="bi-end" class="sal-date-input" style="width:136px" oninput="recalcBonusInline()">
-              <span id="bi-days" style="font-size:12px;color:var(--text-3)"></span>
-            </div>
-          </div>
-          <div class="bi-row">
-            <span class="bi-label">獎金金額</span>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-              <div class="seg-toggle" style="margin:0" id="bi-mode-toggle">
-                <button class="seg-btn active" data-bmode="fixed" onclick="setBonusMode('fixed')">固定金額</button>
-                <button class="seg-btn" data-bmode="prorata" onclick="setBonusMode('prorata')">依比例</button>
-              </div>
-              <div id="bi-fixed-wrap" class="bc-money-row" style="width:160px">
-                <span class="bc-currency">NT$</span>
-                <input type="number" id="bi-fixed-amt" min="0" placeholder="0" oninput="recalcBonusInline()" style="border:none;width:100%;padding:7px 10px;font-size:13px;background:transparent;color:var(--text-1)">
-              </div>
-              <div id="bi-prorata-wrap" style="display:none;align-items:center;gap:5px;flex-wrap:wrap">
-                <span style="font-size:12px;color:var(--text-2)">總額</span>
-                <div class="bc-money-row" style="width:136px">
-                  <span class="bc-currency">NT$</span>
-                  <input type="number" id="bi-pool" min="0" placeholder="0" oninput="recalcBonusInline()" style="border:none;width:100%;padding:7px 8px;font-size:13px;background:transparent;color:var(--text-1)">
-                </div>
-                <span style="font-size:12px;color:var(--text-2)">÷ 基準</span>
-                <input type="number" id="bi-ref-days" min="1" value="30" class="sal-input-sm" style="text-align:right" oninput="recalcBonusInline()">
-                <span style="font-size:12px;color:var(--text-2)">天</span>
-              </div>
-            </div>
-          </div>
-          <!-- Score grid -->
-          <div class="bi-row">
-            <span class="bi-label">績效評分</span>
-            <div class="bi-score-grid" id="bi-score-grid"></div>
-          </div>
-          <!-- Result summary -->
-          <div class="bi-result-bar">
-            <span style="font-size:12px;color:var(--text-2)">平均分數 <strong id="bi-avg">100.0%</strong></span>
-            <span style="font-size:13px;font-weight:600;color:var(--text-2)">計算結果 <span id="bi-result" style="color:var(--blue)">—</span> <span style="font-size:11px;font-weight:400;color:var(--text-3)">（自動套用）</span></span>
-          </div>
+        <div class="sal-row sal-part-only">
+          <span class="sal-label">加班費</span>
+          <span class="sal-amount" id="sal-part-ot-amt">0</span>
         </div>
         <div class="sal-row">
           <span class="sal-label">不定期獎金</span>
           <span class="sal-amount muted" id="sal-bonus-amt">—</span>
         </div>
-
-        <!-- 其他獎金 / 扣款 -->
-        <div class="sal-section-head" style="margin-top:18px">
-          其他獎金 / 扣款
-          <button class="btn-sm" style="margin-left:10px;font-size:11px;padding:4px 10px" onclick="addSalExtra()">＋ 新增</button>
-        </div>
-        <div id="sal-extras-list" style="margin-bottom:4px"></div>
         <div class="sal-row" id="sal-extras-row" style="display:none">
-          <span class="sal-label" style="color:var(--muted)">其他合計</span>
+          <span class="sal-label">其他獎金／扣款</span>
           <span class="sal-amount" id="sal-extras-total">—</span>
         </div>
 
-        <!-- 病假扣款 -->
-        <div class="sal-section-head sal-full-only" style="margin-top:18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <span>病假（勞基法半薪）</span>
-          <div style="display:flex;align-items:center;gap:6px;margin-left:auto">
-            <input type="number" id="sal-sick-days" min="0" max="30" value="0" step="0.5"
-              style="width:52px;border:1.5px solid var(--border);border-radius:7px;padding:4px 8px;font-size:13px;background:var(--card);color:var(--text);text-align:center"
-              oninput="recalcSalary();loadYearlySickDays()"> 天
-            <span id="sal-sick-yearly" style="font-size:11.5px;color:var(--muted)"></span>
-            <span id="sal-sick-sched" style="display:none;align-items:center;gap:6px;font-size:11.5px;color:var(--leave-fg)">
-              <span id="sal-sick-sched-txt"></span>
-              <button type="button" class="btn-sm" onclick="useScheduleSickDays()">帶入</button>
-            </span>
+        <div class="sal-slip-group">應扣</div>
+        <div class="sal-slip-ded">
+          <div class="sal-row sal-full-only" id="sal-sick-row" style="display:none">
+            <span class="sal-label">病假扣款</span>
+            <span class="sal-amount" id="sal-sick-deduct">—</span>
           </div>
-        </div>
-        <div class="sal-row sal-full-only" id="sal-sick-row" style="display:none">
-          <span class="sal-label" style="color:var(--red)">病假扣款</span>
-          <span class="sal-amount" id="sal-sick-deduct" style="color:var(--red)">—</span>
-        </div>
-        <div class="sal-li-sick sal-full-only" id="sal-li-sick" style="display:none">
-          <label><input type="checkbox" id="sal-li-sick-chk" onchange="toggleLiSick()"> 有領勞保普通傷病給付</label>
-          <span id="sal-li-sick-amt-wrap" style="display:none;align-items:center;gap:6px">
-            <input type="number" id="sal-li-sick-amt" min="0" step="1" value="0"
-              style="width:84px;border:1.5px solid var(--border);border-radius:7px;padding:4px 8px;font-size:13px;background:var(--card);color:var(--text);text-align:right"
-              oninput="recalcSalary()"> 元
-          </span>
-          <span class="sls-hint">住院第4天起由勞保局給付；雇主只需補足到半薪</span>
-        </div>
-        <div class="sal-calc sal-full-only" id="sal-sick-calc" style="display:none"></div>
-
-        <!-- 曠班扣款 -->
-        <div class="sal-section-head sal-head-row sal-full-only" style="margin-top:18px">
-          <span>曠班（無正當理由未出勤）</span>
-          <button class="btn-sm" style="font-size:11px;padding:4px 10px" onclick="addAbsRow('abs')">＋ 新增</button>
-          <label class="sal-inline-field" id="sal-abs-base-wrap" style="display:none;margin-left:auto">計算用當月工資
-            <input type="number" id="sal-abs-base" class="sal-num sal-num-w" min="0" step="1" oninput="recalcSalary()"> 元
-          </label>
-        </div>
-        <div class="sal-ot-list sal-full-only" id="sal-abs-list" style="margin-bottom:12px"></div>
-        <div class="sal-row sal-full-only" id="sal-abs-row" style="display:none">
-          <span class="sal-label" style="color:var(--red)">曠班扣款</span>
-          <span class="sal-amount" id="sal-abs-deduct" style="color:var(--red)">—</span>
-        </div>
-        <div class="sal-calc sal-full-only" id="sal-abs-calc" style="display:none"></div>
-
-        <!-- 勞保/健保扣款 -->
-        <div class="sal-section-head" style="margin-top:18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-          <span>法定扣款</span>
-          <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-left:auto">
-            <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text-2)">
-              勞保
-              <input type="number" id="sal-labor-ins" min="0" value="0" step="1"
-                style="width:72px;border:1.5px solid var(--border);border-radius:7px;padding:4px 8px;font-size:13px;background:var(--card);color:var(--text);text-align:right"
-                oninput="recalcSalary()"> 元
-            </label>
-            <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text-2)">
-              健保
-              <input type="number" id="sal-health-ins" min="0" value="0" step="1"
-                style="width:72px;border:1.5px solid var(--border);border-radius:7px;padding:4px 8px;font-size:13px;background:var(--card);color:var(--text);text-align:right"
-                oninput="recalcSalary()"> 元
-            </label>
-            <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text-2)">
-              勞退
-              <input type="number" id="sal-pension" min="0" value="0" step="1"
-                style="width:72px;border:1.5px solid var(--border);border-radius:7px;padding:4px 8px;font-size:13px;background:var(--card);color:var(--text);text-align:right"
-                oninput="recalcSalary()"> 元
-            </label>
+          <div class="sal-row sal-full-only" id="sal-abs-row" style="display:none">
+            <span class="sal-label">曠班扣款</span>
+            <span class="sal-amount" id="sal-abs-deduct">—</span>
           </div>
-        </div>
-        <div class="sal-row" id="sal-ins-row" style="display:none">
-          <span class="sal-label" style="color:var(--red)">勞健保扣款</span>
-          <span class="sal-amount" id="sal-ins-deduct" style="color:var(--red)">—</span>
-        </div>
-
-        <!-- 到職日比例計算（新進員工）-->
-        <div class="sal-section-head sal-full-only" style="margin-top:18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-          <span>到職日調整</span>
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-left:auto">
-            <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text-2)">
-              月初未出勤
-              <input type="number" id="sal-unworked-days" min="0" max="30" value="0" step="1"
-                style="width:52px;border:1.5px solid var(--border);border-radius:7px;padding:4px 8px;font-size:13px;background:var(--card);color:var(--text);text-align:center"
-                oninput="recalcSalary()"> 天
-            </label>
-            <span id="sal-prorate-note" style="font-size:11.5px;color:var(--muted)"></span>
+          <div class="sal-row sal-full-only" id="sal-prorate-row" style="display:none">
+            <span class="sal-label">到職日調整</span>
+            <span class="sal-amount" id="sal-prorate-deduct">—</span>
           </div>
-        </div>
-        <div class="sal-row sal-full-only" id="sal-prorate-row" style="display:none">
-          <span class="sal-label" style="color:var(--red)">到職日薪資調整</span>
-          <span class="sal-amount" id="sal-prorate-deduct" style="color:var(--red)">—</span>
-        </div>
-
-        <!-- 法院扣薪（強制執行）-->
-        <div class="sal-section-head" style="margin-top:18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-          <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer">
-            <input type="checkbox" id="sal-garn-chk" onchange="toggleGarnish()"> 法院扣薪（執行命令）
-          </label>
-          <div id="sal-inline-fields" style="display:none;align-items:center;gap:10px;flex-wrap:wrap;margin-left:auto">
-            <label class="sal-inline-field">扣押比例 1 /
-              <input type="number" id="sal-garn-den" class="sal-num" min="1" step="1" value="3" oninput="recalcSalary()">
-            </label>
-            <label class="sal-inline-field">保留生活費
-              <input type="number" id="sal-garn-floor" class="sal-num sal-num-w" min="0" step="1" value="0" oninput="recalcSalary()"> 元
-            </label>
+          <div class="sal-row" id="sal-ins-row" style="display:none">
+            <span class="sal-label">勞健保</span>
+            <span class="sal-amount" id="sal-ins-deduct">—</span>
           </div>
+          <div class="sal-row" id="sal-garn-row" style="display:none">
+            <span class="sal-label">法院扣薪</span>
+            <span class="sal-amount" id="sal-garn-deduct">—</span>
+          </div>
+          <div class="sal-slip-none">無</div>
         </div>
-        <div class="sal-row" id="sal-garn-row" style="display:none">
-          <span class="sal-label" style="color:var(--red)">法院扣薪</span>
-          <span class="sal-amount" id="sal-garn-deduct" style="color:var(--red)">—</span>
-        </div>
-        <div class="sal-calc" id="sal-garn-calc" style="display:none"></div>
 
-        <!-- 合計 -->
-        <hr class="sal-divider">
         <div class="sal-total-row">
-          <span class="sal-total-label">本月薪資合計</span>
+          <span class="sal-total-label">實發金額</span>
           <span class="sal-total-amount" id="sal-grand-total">—</span>
         </div>
         <div class="sal-note" id="sal-hourly-note"></div>
 
-        <!-- 儲存 -->
-        <div style="margin-top:20px;display:flex;align-items:center;gap:10px;justify-content:flex-end">
-          <span id="sal-editing-badge" style="display:none;font-size:12px;color:var(--blue);font-weight:600">
-            ✎ 編輯中
-          </span>
-          <button class="btn-sm" onclick="newSalaryRecord()" id="sal-new-btn" style="display:none">新增記錄</button>
-          <button class="btn-sm" onclick="printPaySlip()" id="sal-print-btn">列印薪資條</button>
+        <div class="sal-slip-actions">
           <button class="btn-sm primary" onclick="saveSalaryRecord()" id="sal-save-btn">儲存薪資記錄</button>
+          <div class="sal-slip-actions-row">
+            <button class="btn-sm" onclick="printPaySlip()" id="sal-print-btn">列印薪資條</button>
+            <button class="btn-sm" onclick="newSalaryRecord()" id="sal-new-btn" style="display:none">改為新增一筆</button>
+          </div>
         </div>
       </div>
+    </aside>
     </div>
 
     <!-- 歷史紀錄 -->
@@ -2509,201 +2627,232 @@ select.lfi{-webkit-appearance:none;appearance:none;padding-right:30px;height:var
         <button class="seg-btn" data-phmode="part" onclick="setPhSalMode('part')">時薪</button>
       </div>
     </div>
-    <div class="card">
-      <div class="card-head">
-        <span class="card-title">藥師薪資明細</span>
-        <span class="card-spacer"></span>
-        <button class="btn-sm" onclick="window.print()">列印</button>
-      </div>
-      <div class="sal-body">
-        <!-- 固定項目 -->
-        <div class="sal-row ph-sal-full-only" id="ph-sal-base-row">
-          <span class="sal-label">月薪</span>
-          <span style="display:flex;align-items:center;gap:5px">
-            <input type="number" id="ph-sal-base-inp" value="30500" min="0" step="1"
-              style="width:90px;border:1.5px solid var(--border);border-radius:7px;padding:4px 8px;font-size:13px;background:var(--card);color:var(--text);text-align:right"
-              oninput="_phSalBase=parseInt(this.value)||0;recalcPhSalary()">
-            元
-          </span>
-        </div>
-        <div class="sal-row ph-sal-full-only" style="align-items:center;padding-top:2px;padding-bottom:4px">
-          <span class="sal-label" style="font-size:12px;color:var(--muted)">月薪備注</span>
-          <input type="text" id="ph-sal-base-note-inp" placeholder="例：含全勤獎金、執照費（顯示於薪資條）"
-            style="flex:1;border:1.5px solid var(--border);border-radius:7px;padding:4px 8px;font-size:12px;background:var(--card);color:var(--text)"
-            oninput="_phSalBaseNote=this.value">
-        </div>
-        <!-- 時薪 rates -->
-        <div id="ph-sal-part-rates" style="display:none">
-          <div class="sal-row">
-            <span class="sal-label">時薪</span>
-            <span style="display:flex;align-items:center;gap:5px">
-              <input type="number" id="ph-sal-hourly-rate-inp" value="250" min="0" step="1"
-                style="width:80px;border:1.5px solid var(--border);border-radius:7px;padding:4px 8px;font-size:13px;background:var(--card);color:var(--text);text-align:right"
-                oninput="_phSalHourlyRate=parseInt(this.value)||0;_phSalHourlyOtRate=Math.ceil(_phSalHourlyRate*1.34);const _otd=$('ph-sal-hourly-ot-rate-disp');if(_otd)_otd.textContent=_phSalHourlyOtRate;recalcPhSalary()">
-              元/h
-            </span>
-          </div>
-          <div class="sal-row">
-            <span class="sal-label">加班時薪</span>
-            <span style="display:flex;align-items:center;gap:5px;font-size:13px">
-              <span id="ph-sal-hourly-ot-rate-disp" style="min-width:48px;text-align:right;font-weight:600;color:var(--text)">335</span>
-              元/h<span style="font-size:11px;color:var(--text-2);margin-left:4px">（時薪 × 1.34）</span>
-            </span>
-          </div>
-        </div>
 
-        <!-- 上班記錄 (regular hours × 時薪) -->
-        <div class="sal-section-head" style="margin-top:18px">
-          上班記錄
-          <button class="btn-sm" style="margin-left:10px;font-size:11px;padding:4px 10px" onclick="addPhRegRow()">＋ 新增</button>
+    <div class="sal-layout">
+    <div class="sal-form">
+
+      <!-- ① 薪資設定 -->
+      <div class="card">
+        <div class="card-head"><span class="card-title">本月薪資設定</span></div>
+        <div class="sal-card-body">
+          <div class="sal-field ph-sal-full-only" id="ph-sal-base-row">
+            <div class="sal-field-lbl">月薪</div>
+            <div class="sal-field-body">
+              <div class="sal-field-row">
+                <input type="number" id="ph-sal-base-inp" class="sal-num sal-num-w" value="30500" min="0" step="1"
+                  oninput="_phSalBase=parseInt(this.value)||0;recalcPhSalary()"> 元
+              </div>
+              <input type="text" id="ph-sal-base-note-inp" class="sal-text" placeholder="月薪備注，例：含全勤獎金、執照費（顯示於薪資條）"
+                oninput="_phSalBaseNote=this.value">
+            </div>
+          </div>
+          <div id="ph-sal-part-rates" style="display:none">
+            <div class="sal-field">
+              <div class="sal-field-lbl">時薪</div>
+              <div class="sal-field-body">
+                <div class="sal-field-row">
+                  <input type="number" id="ph-sal-hourly-rate-inp" class="sal-num sal-num-w" value="250" min="0" step="1"
+                    oninput="_phSalHourlyRate=parseInt(this.value)||0;_phSalHourlyOtRate=Math.ceil(_phSalHourlyRate*1.34);const _otd=$('ph-sal-hourly-ot-rate-disp');if(_otd)_otd.textContent=_phSalHourlyOtRate;recalcPhSalary()"> 元/h
+                </div>
+              </div>
+            </div>
+            <div class="sal-field">
+              <div class="sal-field-lbl">加班時薪</div>
+              <div class="sal-field-body">
+                <div class="sal-field-row">
+                  <span id="ph-sal-hourly-ot-rate-disp" class="sal-strong">335</span> 元/h
+                  <span class="sal-hint">時薪 × 1.34，自動計算</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="sal-field ph-sal-full-only" id="ph-sal-ot-rate-row">
+            <div class="sal-field-lbl">加班時薪</div>
+            <div class="sal-field-body">
+              <div class="sal-field-row">
+                <input type="number" id="ph-sal-ot-rate-inp" class="sal-num sal-num-w" value="175" min="0" step="1"
+                  oninput="_phSalOtRate=parseInt(this.value)||0;recalcPhSalary()"> 元/h
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="sal-ot-list" id="ph-reg-list" style="margin-bottom:8px"></div>
+      </div>
+
+      <!-- ② 上班記錄 -->
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">上班記錄<span class="sal-title-sub">按時數 × 時薪</span></span>
+          <span class="card-spacer"></span>
+          <button class="btn-sm" onclick="addPhRegRow()">＋ 新增</button>
+        </div>
+        <div class="sal-card-body">
+          <div class="sal-ot-list" id="ph-reg-list" data-empty="本月沒有另計時數的上班記錄。"></div>
+        </div>
+      </div>
+
+      <!-- ③ 加班記錄 -->
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">加班記錄</span>
+          <span class="card-spacer"></span>
+          <button class="btn-sm" onclick="togglePhBatchPanel()">批量新增</button>
+          <button class="btn-sm" onclick="addPhOtRow()">＋ 新增</button>
+        </div>
+        <div class="sal-card-body">
+          <div id="ph-sal-batch-panel" class="sal-batch-panel sal-sub-panel" style="display:none">
+            <div class="sal-batch-row">
+              <div class="sal-batch-field">
+                <span class="sal-batch-lbl">日期範圍</span>
+                <div class="sal-field-row">
+                  <input type="date" id="ph-bi-batch-from" class="sal-date-input">
+                  <span class="sal-time-sep">~</span>
+                  <input type="date" id="ph-bi-batch-to" class="sal-date-input">
+                </div>
+              </div>
+              <div class="sal-batch-field">
+                <span class="sal-batch-lbl">時間</span>
+                <div class="sal-field-row">
+                  <input type="time" id="ph-bi-batch-start" class="sal-time-inp" value="18:00">
+                  <span class="sal-time-sep">—</span>
+                  <input type="time" id="ph-bi-batch-end" class="sal-time-inp" value="20:00">
+                </div>
+              </div>
+            </div>
+            <div class="sal-batch-row">
+              <span class="sal-batch-lbl">星期幾</span>
+              <div style="display:flex;gap:4px">
+                <button class="sal-day-btn active" data-day="1" onclick="this.classList.toggle('active')">一</button>
+                <button class="sal-day-btn active" data-day="2" onclick="this.classList.toggle('active')">二</button>
+                <button class="sal-day-btn active" data-day="3" onclick="this.classList.toggle('active')">三</button>
+                <button class="sal-day-btn active" data-day="4" onclick="this.classList.toggle('active')">四</button>
+                <button class="sal-day-btn active" data-day="5" onclick="this.classList.toggle('active')">五</button>
+                <button class="sal-day-btn" data-day="6" onclick="this.classList.toggle('active')">六</button>
+                <button class="sal-day-btn" data-day="0" onclick="this.classList.toggle('active')">日</button>
+              </div>
+              <button class="btn-sm" style="margin-left:auto" onclick="applyPhBatch()">加入這些日期</button>
+            </div>
+          </div>
+          <div class="sal-ot-list" id="ph-sal-ot-list" data-empty="本月沒有加班。按「＋ 新增」逐筆輸入。"></div>
+        </div>
+      </div>
+
+      <!-- ④ 曠班（月薪） -->
+      <div class="card ph-sal-full-only">
+        <div class="card-head"><span class="card-title">出勤</span></div>
+        <div class="sal-card-body">
+          <div class="sal-field">
+            <div class="sal-field-lbl">曠班<small>無正當理由未出勤</small></div>
+            <div class="sal-field-body">
+              <div class="sal-field-row">
+                <button class="btn-sm" onclick="addAbsRow('pharm-abs')">＋ 新增曠班時段</button>
+                <label class="sal-inline-field" id="ph-sal-abs-base-wrap" style="display:none">計算用當月工資
+                  <input type="number" id="ph-sal-abs-base" class="sal-num sal-num-w" min="0" step="1" oninput="recalcPhSalary()"> 元
+                </label>
+              </div>
+              <div class="sal-ot-list" id="ph-sal-abs-list"></div>
+              <div class="sal-calc" id="ph-sal-abs-calc" style="display:none"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ⑤ 其他與扣款 -->
+      <div class="card">
+        <div class="card-head"><span class="card-title">其他項目與法定扣款</span></div>
+        <div class="sal-card-body">
+          <div class="sal-field">
+            <div class="sal-field-lbl">其他獎金／扣款<small>負數為扣款</small></div>
+            <div class="sal-field-body">
+              <div class="sal-field-row">
+                <button class="btn-sm" onclick="addPhSalExtra()">＋ 新增項目</button>
+              </div>
+              <div id="ph-sal-extras-list" class="sal-extras-list"></div>
+            </div>
+          </div>
+          <div class="sal-field">
+            <div class="sal-field-lbl">勞健保<small>員工自付額</small></div>
+            <div class="sal-field-body">
+              <div class="sal-field-row sal-ins-grid">
+                <label class="sal-inline-field">勞保 <input type="number" id="ph-sal-labor-ins" class="sal-num sal-num-w" min="0" value="0" step="1" oninput="recalcPhSalary()"> 元</label>
+                <label class="sal-inline-field">健保 <input type="number" id="ph-sal-health-ins" class="sal-num sal-num-w" min="0" value="0" step="1" oninput="recalcPhSalary()"> 元</label>
+                <label class="sal-inline-field">勞退自提 <input type="number" id="ph-sal-pension" class="sal-num sal-num-w" min="0" value="0" step="1" oninput="recalcPhSalary()"> 元</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 薪資單預覽 -->
+    <aside class="card sal-slip">
+      <div class="card-head">
+        <span class="card-title">薪資單</span>
+        <span class="card-spacer"></span>
+        <span id="ph-sal-editing-badge" class="sal-edit-badge" style="display:none">編輯已儲存的紀錄</span>
+      </div>
+      <div class="sal-slip-body">
+        <div class="sal-slip-group">應發</div>
+        <div class="sal-row ph-sal-full-only">
+          <span class="sal-label">月薪</span>
+          <span class="sal-amount" id="ph-sal-base-amt">—</span>
+        </div>
         <div class="sal-row" id="ph-reg-row" style="display:none">
           <span class="sal-label">上班合計</span>
           <span class="sal-amount" id="ph-reg-total">0</span>
         </div>
-
-        <!-- 加班記錄 -->
-        <div class="sal-section-head" style="margin-top:18px">
-          加班記錄
-          <button class="btn-sm" style="margin-left:10px;font-size:11px;padding:4px 10px" onclick="addPhOtRow()">＋ 新增</button>
-          <button class="btn-sm" style="margin-left:6px;font-size:11px;padding:4px 10px" onclick="togglePhBatchPanel()">批量新增</button>
-        </div>
-        <div id="ph-sal-batch-panel" class="sal-batch-panel" style="display:none;margin-top:8px">
-          <div class="sal-batch-row">
-            <div class="sal-batch-field">
-              <span class="sal-batch-lbl">日期範圍</span>
-              <div style="display:flex;align-items:center;gap:6px">
-                <input type="date" id="ph-bi-batch-from" class="sal-date-input">
-                <span style="color:var(--text-3)">~</span>
-                <input type="date" id="ph-bi-batch-to" class="sal-date-input">
-              </div>
-            </div>
-            <div class="sal-batch-field">
-              <span class="sal-batch-lbl">時間</span>
-              <div style="display:flex;align-items:center;gap:6px">
-                <input type="time" id="ph-bi-batch-start" class="sal-time-inp" value="18:00">
-                <span class="sal-time-sep">—</span>
-                <input type="time" id="ph-bi-batch-end" class="sal-time-inp" value="20:00">
-              </div>
-            </div>
-          </div>
-          <div class="sal-batch-row">
-            <span class="sal-batch-lbl">星期幾</span>
-            <div style="display:flex;gap:4px">
-              <button class="sal-day-btn active" data-day="1" onclick="this.classList.toggle('active')">一</button>
-              <button class="sal-day-btn active" data-day="2" onclick="this.classList.toggle('active')">二</button>
-              <button class="sal-day-btn active" data-day="3" onclick="this.classList.toggle('active')">三</button>
-              <button class="sal-day-btn active" data-day="4" onclick="this.classList.toggle('active')">四</button>
-              <button class="sal-day-btn active" data-day="5" onclick="this.classList.toggle('active')">五</button>
-              <button class="sal-day-btn" data-day="6" onclick="this.classList.toggle('active')">六</button>
-              <button class="sal-day-btn" data-day="0" onclick="this.classList.toggle('active')">日</button>
-            </div>
-            <button class="btn-sm" style="margin-left:auto;font-size:11px;padding:4px 12px" onclick="applyPhBatch()">批量新增</button>
-          </div>
-        </div>
-        <div class="sal-row ph-sal-full-only" id="ph-sal-ot-rate-row" style="margin-bottom:2px">
-          <span class="sal-label">加班時薪</span>
-          <span style="display:flex;align-items:center;gap:5px">
-            <input type="number" id="ph-sal-ot-rate-inp" value="175" min="0" step="1"
-              style="width:80px;border:1.5px solid var(--border);border-radius:7px;padding:4px 8px;font-size:13px;background:var(--card);color:var(--text);text-align:right"
-              oninput="_phSalOtRate=parseInt(this.value)||0;recalcPhSalary()">
-            元/h
-          </span>
-        </div>
-        <div class="sal-ot-list" id="ph-sal-ot-list" style="margin-bottom:12px"></div>
-
         <div class="sal-row">
-          <span class="sal-label">加班費</span>
+          <span class="sal-label" id="ph-sal-ot-label">加班費</span>
           <span class="sal-amount" id="ph-sal-ot-total">0</span>
         </div>
-
-        <!-- 曠班扣款 -->
-        <div class="sal-section-head sal-head-row ph-sal-full-only" style="margin-top:18px">
-          <span>曠班（無正當理由未出勤）</span>
-          <button class="btn-sm" style="font-size:11px;padding:4px 10px" onclick="addAbsRow('pharm-abs')">＋ 新增</button>
-          <label class="sal-inline-field" id="ph-sal-abs-base-wrap" style="display:none;margin-left:auto">計算用當月工資
-            <input type="number" id="ph-sal-abs-base" class="sal-num sal-num-w" min="0" step="1" oninput="recalcPhSalary()"> 元
-          </label>
-        </div>
-        <div class="sal-ot-list ph-sal-full-only" id="ph-sal-abs-list" style="margin-bottom:12px"></div>
-        <div class="sal-row ph-sal-full-only" id="ph-sal-abs-row" style="display:none">
-          <span class="sal-label" style="color:var(--red)">曠班扣款</span>
-          <span class="sal-amount" id="ph-sal-abs-deduct" style="color:var(--red)">—</span>
-        </div>
-        <div class="sal-calc ph-sal-full-only" id="ph-sal-abs-calc" style="display:none"></div>
-
-        <!-- 其他獎金 / 扣款 -->
-        <div class="sal-section-head" style="margin-top:18px">
-          其他獎金 / 扣款
-          <button class="btn-sm" style="margin-left:10px;font-size:11px;padding:4px 10px" onclick="addPhSalExtra()">＋ 新增</button>
-        </div>
-        <div id="ph-sal-extras-list" style="margin-bottom:4px"></div>
         <div class="sal-row" id="ph-sal-extras-row" style="display:none">
-          <span class="sal-label" style="color:var(--muted)">其他合計</span>
+          <span class="sal-label">其他獎金／扣款</span>
           <span class="sal-amount" id="ph-sal-extras-total">—</span>
         </div>
 
-        <!-- 勞保/健保扣款 -->
-        <div class="sal-section-head" style="margin-top:18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-          <span>法定扣款</span>
-          <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-left:auto">
-            <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text-2)">
-              勞保
-              <input type="number" id="ph-sal-labor-ins" min="0" value="0" step="1"
-                style="width:72px;border:1.5px solid var(--border);border-radius:7px;padding:4px 8px;font-size:13px;background:var(--card);color:var(--text);text-align:right"
-                oninput="recalcPhSalary()"> 元
-            </label>
-            <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text-2)">
-              健保
-              <input type="number" id="ph-sal-health-ins" min="0" value="0" step="1"
-                style="width:72px;border:1.5px solid var(--border);border-radius:7px;padding:4px 8px;font-size:13px;background:var(--card);color:var(--text);text-align:right"
-                oninput="recalcPhSalary()"> 元
-            </label>
-            <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text-2)">
-              勞退
-              <input type="number" id="ph-sal-pension" min="0" value="0" step="1"
-                style="width:72px;border:1.5px solid var(--border);border-radius:7px;padding:4px 8px;font-size:13px;background:var(--card);color:var(--text);text-align:right"
-                oninput="recalcPhSalary()"> 元
-            </label>
+        <div class="sal-slip-group">應扣</div>
+        <div class="sal-slip-ded">
+          <div class="sal-row ph-sal-full-only" id="ph-sal-abs-row" style="display:none">
+            <span class="sal-label">曠班扣款</span>
+            <span class="sal-amount" id="ph-sal-abs-deduct">—</span>
           </div>
-        </div>
-        <div class="sal-row" id="ph-sal-ins-row" style="display:none">
-          <span class="sal-label" style="color:var(--red)">勞健保扣款</span>
-          <span class="sal-amount" id="ph-sal-ins-deduct" style="color:var(--red)">—</span>
+          <div class="sal-row" id="ph-sal-ins-row" style="display:none">
+            <span class="sal-label">勞健保</span>
+            <span class="sal-amount" id="ph-sal-ins-deduct">—</span>
+          </div>
+          <div class="sal-slip-none">無</div>
         </div>
 
-        <!-- 合計 -->
-        <hr class="sal-divider">
         <div class="sal-total-row">
-          <span class="sal-total-label">本月薪資合計</span>
+          <span class="sal-total-label">實發金額</span>
           <span class="sal-total-amount" id="ph-sal-grand-total">—</span>
         </div>
         <div class="sal-note" id="ph-sal-hourly-note"></div>
 
-        <!-- 薪資條支付期間 -->
-        <div style="margin-top:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <span style="font-size:13px;color:var(--text-2);min-width:60px">薪資條期間</span>
-          <button class="sal-pick-trigger" id="ph-slip-start-btn" onclick="phSlipOpen('start',this)">
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="11" rx="1.5"/><path d="M2 7h12M5 2v2M11 2v2"/></svg>
-            <span class="spk-val" id="ph-slip-start-val">開始日期（選填）</span>
-          </button>
-          <span style="color:var(--muted);font-size:13px">—</span>
-          <button class="sal-pick-trigger" id="ph-slip-end-btn" onclick="phSlipOpen('end',this)">
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="11" rx="1.5"/><path d="M2 7h12M5 2v2M11 2v2"/></svg>
-            <span class="spk-val" id="ph-slip-end-val">結束日期（選填）</span>
-          </button>
-          <button id="ph-slip-clear" style="display:none;background:none;border:none;font-size:12px;color:var(--muted);cursor:pointer;padding:2px 6px;border-radius:4px" onclick="phSlipClearDates()">清除</button>
+        <div class="sal-slip-period">
+          <span class="sal-hint">薪資條期間（選填）</span>
+          <div class="sal-field-row">
+            <button class="sal-pick-trigger" id="ph-slip-start-btn" onclick="phSlipOpen('start',this)">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="11" rx="1.5"/><path d="M2 7h12M5 2v2M11 2v2"/></svg>
+              <span class="spk-val" id="ph-slip-start-val">開始日期</span>
+            </button>
+            <span class="sal-time-sep">—</span>
+            <button class="sal-pick-trigger" id="ph-slip-end-btn" onclick="phSlipOpen('end',this)">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="11" rx="1.5"/><path d="M2 7h12M5 2v2M11 2v2"/></svg>
+              <span class="spk-val" id="ph-slip-end-val">結束日期</span>
+            </button>
+            <button id="ph-slip-clear" class="sal-text-btn" style="display:none" onclick="phSlipClearDates()">清除</button>
+          </div>
         </div>
 
-        <!-- 儲存 -->
-        <div style="margin-top:16px;display:flex;align-items:center;gap:10px;justify-content:flex-end">
-          <span id="ph-sal-editing-badge" style="display:none;font-size:12px;color:var(--blue);font-weight:600">✎ 編輯中</span>
-          <button class="btn-sm" onclick="newPhSalaryRecord()" id="ph-sal-new-btn" style="display:none">新增記錄</button>
-          <button class="btn-sm" onclick="printPhPaySlip()" id="ph-sal-print-btn">列印薪資條</button>
+        <div class="sal-slip-actions">
           <button class="btn-sm primary" onclick="savePhSalaryRecord()" id="ph-sal-save-btn">儲存薪資記錄</button>
+          <div class="sal-slip-actions-row">
+            <button class="btn-sm" onclick="printPhPaySlip()" id="ph-sal-print-btn">列印薪資條</button>
+            <button class="btn-sm" onclick="newPhSalaryRecord()" id="ph-sal-new-btn" style="display:none">改為新增一筆</button>
+          </div>
         </div>
       </div>
+    </aside>
     </div>
 
     <!-- 歷史紀錄 -->
@@ -3476,6 +3625,12 @@ select.lfi{-webkit-appearance:none;appearance:none;padding-right:30px;height:var
     <div class="field"><label class="field-label" for="pay-license">執照津貼（元）</label><input id="pay-license" class="lfi" type="number" min="0" step="1" oninput="updatePayDerived()"></div>
     <div class="field"><label class="field-label" for="pay-float_base">浮動獎金基數（元，扣除周六加班費後發放）</label><input id="pay-float_base" class="lfi" type="number" min="0" step="1" oninput="updatePayDerived()"></div>
     <div class="field"><label class="field-label" for="pay-part_rate">兼職時薪（元/h）</label><input id="pay-part_rate" class="lfi" type="number" min="1" step="1" oninput="updatePayDerived()"></div>
+    <div class="field"><label class="field-label" for="pay-part_hours">兼職約定每日工時（小時，新護理師的預設值）</label><input id="pay-part_hours" class="lfi" type="number" min="1" max="12" step="1" oninput="updatePayDerived()"></div>
+    <div class="field"><label class="field-label" for="pay-part_ot_after_agreed">兼職加班從何時起算</label>
+      <select id="pay-part_ot_after_agreed" class="lfi" onchange="updatePayDerived()">
+        <option value="1">超過約定每日工時就算加班（比法律優待）</option>
+        <option value="0">超過每日 8 小時才算加班（勞基法最低標準）</option>
+      </select></div>
     <div id="pay-derived" style="font-size:12px;color:var(--text-2);line-height:1.6"></div>
     <div id="pay-err" style="display:none;color:var(--red);font-size:12px;margin-top:8px"></div>
     <div class="modal-actions">
@@ -5906,12 +6061,51 @@ async function copyLastWeek() {
 
 // Pay amounts come from clinic settings (薪資預設值). Each saved slip keeps a copy in
 // ot_entries.pay; slips saved before that existed were calculated with PAY_LEGACY.
-const PAY_LEGACY = { base: 30500, license: 2000, attendance: 2000, float_base: 7500, part_rate: 250 };
+const PAY_LEGACY = { base: 30500, license: 2000, attendance: 2000, float_base: 7500, part_rate: 250, part_hours: 4, part_ot_after_agreed: 1 };
 let _clinicPay = { ...PAY_LEGACY };
 let _salPay = _clinicPay;  // amounts the nurse slip on screen is calculated with
 const payFullMonthly = p => p.base + p.attendance + p.license + p.float_base;  // sick/proration base (42,000)
 const payOtRate      = p => Math.round(payFullMonthly(p) / 240);             // overtime base rate (42,000 ÷ 240 = 175)
 const payPartOtRate  = p => p.part_rate * 1.34;
+const payPartOt2Rate = p => p.part_rate * 1.67;
+
+// 兼職 pay. With agreed daily hours (agreedH > 0), each day's hours up to the overtime start are
+// regular, the next 2 hours ×1.34 and anything beyond ×1.67 (勞基法 §24 tiers). Where overtime
+// starts is a clinic setting (pay.part_ot_after_agreed): 1 = past her agreed hours (better than the
+// law; our clinic), 0 = past 8 h a day (the law's minimum: hours between her agreed hours and 8 are
+// regular pay, 部分時間工作勞工應行注意事項). Slips saved before this have no agreedH: they keep
+// the per-row 加班 tick at ×1.34 so reprints match what was paid.
+const partOtStart = (pay, agreedH) => pay.part_ot_after_agreed === 0 ? Math.max(agreedH, 8) : agreedH;
+function calcPartPay(rows, pay, agreedH) {
+  const r1 = pay.part_rate, r2 = payPartOtRate(pay), r3 = payPartOt2Rate(pay);
+  const per = rows.map(() => ({ reg: 0, ot1: 0, ot2: 0 }));
+  if (agreedH > 0) {
+    const byDay = {};
+    rows.forEach((r, i) => { if (calcMinutes(r.start, r.end) > 0) (byDay[r.date] = byDay[r.date] || []).push(i); });
+    Object.values(byDay).forEach(idx => {
+      let used = 0;  // minutes already worked that day
+      idx.sort((a, b) => (rows[a].start || '').localeCompare(rows[b].start || '')).forEach(i => {
+        let m = calcMinutes(rows[i].start, rows[i].end);
+        const take = (cap, key) => { const t = Math.max(0, Math.min(m, cap - used)); per[i][key] += t; used += t; m -= t; };
+        const start = partOtStart(pay, agreedH) * 60;
+        take(start, 'reg'); take(start + 120, 'ot1'); per[i].ot2 += m; used += m;
+      });
+    });
+  } else {
+    rows.forEach((r, i) => { const m = calcMinutes(r.start, r.end); if (m > 0) per[i][r.isOt ? 'ot1' : 'reg'] = m; });
+  }
+  const sum = k => per.reduce((t, x) => t + x[k], 0) / 60;
+  const regH = sum('reg'), ot1H = sum('ot1'), ot2H = sum('ot2');
+  return { per, regH, ot1H, ot2H, rates: [r1, r2, r3], auto: agreedH > 0,
+           regRaw: regH * r1, otRaw: ot1H * r2 + ot2H * r3,
+           days: new Set(rows.filter(r => r.date && calcMinutes(r.start, r.end) > 0).map(r => r.date)).size };
+}
+const partRowNote = (x, rates) => {
+  const parts = [['一般', x.reg, rates[0]], ['加班', x.ot1, rates[1]], ['加班', x.ot2, rates[2]]].filter(p => p[1] > 0);
+  return parts.map(([n, m, r]) => `${n} ${fmtH(m / 60)}h × ${fmtNT(r)}`).join('＋') +
+    ` → ${fmtNT(Math.ceil(parts.reduce((t, [, m, r]) => t + m / 60 * r, 0)))} 元`;
+};
+const salAgreedH = () => parseFloat(($('sal-agreed-h') || {}).value) || 0;
 // 全勤獎金 after sick days: always divide by 30 regardless of month
 const payAttendance  = (p, sickDays) => sickDays > 0
   ? Math.max(0, Math.round(p.attendance * (30 - sickDays) / 30))
@@ -6056,13 +6250,15 @@ async function loadClinicPay() {
   try {
     const s = await api('/api/admin/settings');
     _clinicPay = { base: s.pay_base, license: s.pay_license, attendance: s.pay_attendance,
-                   float_base: s.pay_float_base, part_rate: s.pay_part_rate };
+                   float_base: s.pay_float_base, part_rate: s.pay_part_rate,
+                   part_hours: s.pay_part_hours, part_ot_after_agreed: s.pay_part_ot_after_agreed };
   } catch (_) {}
 }
 
 const PAY_FIELDS = [
   ['base', 'pay_base', '底薪'], ['attendance', 'pay_attendance', '全勤獎金'], ['license', 'pay_license', '執照津貼'],
   ['float_base', 'pay_float_base', '浮動獎金基數'], ['part_rate', 'pay_part_rate', '兼職時薪'],
+  ['part_hours', 'pay_part_hours', '兼職約定每日工時'], ['part_ot_after_agreed', 'pay_part_ot_after_agreed', '兼職加班起算'],
 ];
 
 function openPaySettings() {
@@ -6088,15 +6284,16 @@ function updatePayDerived() {
   const p = _readPayInputs();
   const ok = PAY_FIELDS.every(([k]) => Number.isInteger(p[k]) && p[k] >= 0);
   $('pay-derived').textContent = ok
-    ? `月薪合計 ${fmtNT(payFullMonthly(p))}（病假與到職日扣款依此計算）・加班基準時薪 ${fmtNT(payOtRate(p))} 元/h・兼職加班時薪 ${fmtNT(Math.ceil(payPartOtRate(p)))} 元/h`
+    ? `月薪合計 ${fmtNT(payFullMonthly(p))}（病假與到職日扣款依此計算）・加班基準時薪 ${fmtNT(payOtRate(p))} 元/h・兼職加班時薪 ${fmtNT(Math.ceil(payPartOtRate(p)))} 元/h（前 2 小時）、${fmtNT(Math.ceil(payPartOt2Rate(p)))} 元/h（之後）`
     : '';
 }
 
 async function savePaySettings() {
   const p = _readPayInputs();
-  const bad = PAY_FIELDS.find(([k]) => !Number.isInteger(p[k]) || p[k] < 0 || ((k === 'base' || k === 'part_rate') && p[k] < 1));
+  const MIN1 = ['base', 'part_rate', 'part_hours'];
+  const bad = PAY_FIELDS.find(([k]) => !Number.isInteger(p[k]) || p[k] < 0 || (MIN1.includes(k) && p[k] < 1));
   if (bad) {
-    $('pay-err').textContent = `請輸入有效的${bad[2]}（${bad[0] === 'base' || bad[0] === 'part_rate' ? '需大於 0' : '0 或以上'}）`;
+    $('pay-err').textContent = `請輸入有效的${bad[2]}（${MIN1.includes(bad[0]) ? '需大於 0' : '0 或以上'}）`;
     $('pay-err').style.display = '';
     return;
   }
@@ -6334,12 +6531,10 @@ function renderSalExtras() {
   const list = $('sal-extras-list');
   if (!list) return;
   list.innerHTML = _salExtras.map((ex, i) => `
-    <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)">
-      <input type="text" value="${ex.name.replace(/"/g,'&quot;')}" placeholder="名稱（例：端午節獎金）"
-        style="flex:1;border:1.5px solid var(--border);border-radius:7px;padding:6px 10px;font-size:13px;background:var(--card);color:var(--text)"
+    <div class="sal-extra-row">
+      <input type="text" value="${ex.name.replace(/"/g,'&quot;')}" placeholder="名稱（例：端午節獎金）" class="sal-text" style="flex:1"
         oninput="_salExtras[${i}].name=this.value">
-      <input type="number" value="${ex.amount}" placeholder="金額（負數為扣款）"
-        style="width:130px;border:1.5px solid var(--border);border-radius:7px;padding:6px 10px;font-size:13px;background:var(--card);color:var(--text);text-align:right"
+      <input type="number" value="${ex.amount}" placeholder="金額（負數為扣款）" class="sal-num" style="width:130px;text-align:right"
         oninput="_salExtras[${i}].amount=parseInt(this.value)||0;recalcSalary()">
       <button class="sal-del" onclick="removeSalExtra(${i})">×</button>
     </div>`).join('');
@@ -6400,10 +6595,10 @@ function setSalMode(mode) {
   document.querySelectorAll('#sal-mode-toggle .seg-btn').forEach(b => {
     b.classList.toggle('active', b.dataset.mode === mode);
   });
-  const body = document.querySelector('#salary .sal-body');
-  if (body) body.classList.toggle('mode-part', mode === 'part');
+  $('sal-nurse-pane').classList.toggle('mode-part', mode === 'part');
   const otLabel = $('sal-ot-label');
   if (otLabel) otLabel.textContent = mode === 'part' ? '工時薪資' : '一般加班費';
+  $('sal-ot-card-title').textContent = mode === 'part' ? '上班與加班時數' : '加班記錄';
   renderOtRows();
 }
 
@@ -6435,6 +6630,8 @@ let _salEditingId = null;  // null = new record; number = editing existing recor
 // reload history when nurse changes; month changes go through stepSalMonth
 document.addEventListener('change', e => {
   if (e.target.id === 'sal-nurse') {
+    $('sal-agreed-h').value = localStorage.getItem('sal_agreed_h_' + e.target.value) || _clinicPay.part_hours || 4;
+    renderOtRows();
     setEditingRecord(null);
     loadSalaryHistory();
     loadYearlySickDays();
@@ -6478,6 +6675,7 @@ function _currentSalaryPayload() {
     total,
     sick_days:   parseFloat(($('sal-sick-days') || {}).value) || 0,
     ot_entries:  JSON.stringify({mode: _salMode, rows: _salOtRows, bonus: bonusCfg, extras: _salExtras,
+                  agreed_hours: isPart ? salAgreedH() : 0,
                   labor_ins: parseInt(($('sal-labor-ins')||{}).value)||0,
                   health_ins: parseInt(($('sal-health-ins')||{}).value)||0,
                   pension: parseInt(($('sal-pension')||{}).value)||0,
@@ -6532,6 +6730,7 @@ function loadSalaryRecord(record) {
   // recalculate with the amounts this slip was saved with, not today's settings
   _salPay = parsed.pay || PAY_LEGACY;
   _salOtRows = Array.isArray(raw) ? raw : (raw.rows || []);
+  $('sal-agreed-h').value = parsed.agreed_hours || '';
   setSalMode(parsed.mode || 'full');
 
   // restore attendance checkbox
@@ -6552,6 +6751,7 @@ function loadSalaryRecord(record) {
     });
   }
   recalcBonusInline();
+  toggleBonusCalc(_bonusCalculated > 0);
 
   // restore extras
   _salExtras = Array.isArray(parsed.extras) ? parsed.extras : [];
@@ -6727,6 +6927,35 @@ function applyImport(replace) {
   renderOtRows();
   $('sal-import-panel').style.display = 'none';
   _importedLogs = [];
+}
+
+// Agreed daily hours are remembered per nurse for her next slip; blank = old per-row 加班 ticks.
+function onAgreedHours() {
+  const nurse = $('sal-nurse').value, h = salAgreedH();
+  if (nurse && h > 0) localStorage.setItem('sal_agreed_h_' + nurse, h);
+  renderOtRows();
+}
+
+// 兼職: add every shift she has on the 排班表 this month (病假 slots skipped, rows already here kept).
+async function fillPartFromSchedule() {
+  const nurse = $('sal-nurse').value;
+  if (!nurse) { Layout.showToast('請先選擇護理師'); return; }
+  let shifts;
+  try { ({ shifts } = await api(`/api/schedule/month?month=${salMonthStr()}`)); }
+  catch (_) { Layout.showToast('排班表載入失敗，請再試一次'); return; }
+  const have = new Set(_salOtRows.map(r => `${r.date} ${r.start} ${r.end}`));
+  const add = shifts
+    .filter(s => s.nurse === nurse && s.start_time && s.end_time && !s.leave)
+    .map(s => ({ date: s.shift_date, start: s.start_time, end: s.end_time, isOt: false }))
+    .filter(r => !have.has(`${r.date} ${r.start} ${r.end}`));
+  if (!add.length) {
+    Layout.showToast(have.size ? '排班表的班都已經在清單裡' : `排班表 ${salMonthStr()} 沒有 ${nurse} 的班`);
+    return;
+  }
+  _salOtRows = [..._salOtRows, ...add].sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+  renderOtRows();
+  const h = add.reduce((t, r) => t + calcMinutes(r.start, r.end), 0) / 60;
+  Layout.showToast(`已帶入 ${add.length} 個時段，共 ${fmtH(h)} 小時`);
 }
 
 function toggleBatchPanel() {
@@ -7054,12 +7283,10 @@ function renderPhSalExtras() {
   const list = $('ph-sal-extras-list');
   if (!list) return;
   list.innerHTML = _phSalExtras.map((ex, i) => `
-    <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)">
-      <input type="text" value="${(ex.name||'').replace(/"/g,'&quot;')}" placeholder="名稱（例：端午節獎金）"
-        style="flex:1;border:1.5px solid var(--border);border-radius:7px;padding:6px 10px;font-size:13px;background:var(--card);color:var(--text)"
+    <div class="sal-extra-row">
+      <input type="text" value="${(ex.name||'').replace(/"/g,'&quot;')}" placeholder="名稱（例：端午節獎金）" class="sal-text" style="flex:1"
         oninput="_phSalExtras[${i}].name=this.value">
-      <input type="number" value="${ex.amount || 0}" placeholder="金額（負數為扣款）"
-        style="width:130px;border:1.5px solid var(--border);border-radius:7px;padding:6px 10px;font-size:13px;background:var(--card);color:var(--text);text-align:right"
+      <input type="number" value="${ex.amount || 0}" placeholder="金額（負數為扣款）" class="sal-num" style="width:130px;text-align:right"
         oninput="_phSalExtras[${i}].amount=parseInt(this.value)||0;recalcPhSalary()">
       <button class="sal-del" onclick="removePhSalExtra(${i})">×</button>
     </div>`).join('');
@@ -7074,6 +7301,7 @@ function recalcPhSalary() {
   if (!isPart) {
     total += _phSalBase;
   }
+  $('ph-sal-base-amt').textContent = fmtNT(_phSalBase);
 
   let satPay = 0, otTotal = 0;
   _phSalOtRows.forEach((row, i) => {
@@ -7241,8 +7469,8 @@ function phSlipClearDates() {
   _phSlipStart = ''; _phSlipEnd = '';
   const sv = document.getElementById('ph-slip-start-val');
   const ev = document.getElementById('ph-slip-end-val');
-  if (sv) sv.textContent = '開始日期（選填）';
-  if (ev) ev.textContent = '結束日期（選填）';
+  if (sv) sv.textContent = '開始日期';
+  if (ev) ev.textContent = '結束日期';
   const cb = document.getElementById('ph-slip-clear');
   if (cb) cb.style.display = 'none';
 }
@@ -7376,19 +7604,10 @@ function _buildNurseSlipItems(parsed, rec) {
   const pay = parsed.pay || PAY_LEGACY;
   const items = [];
   if (isPart) {
-    const PART_RATE = pay.part_rate, PART_OT_RATE = payPartOtRate(pay);
     const rows = parsed.rows || [];
-    let partRegular = 0, partOt = 0;
-    const workDays = new Set();
-    rows.forEach(r => {
-      const mins = calcMinutes(r.start, r.end);
-      if (mins <= 0) return;
-      const h = mins / 60;
-      if (r.isOt) partOt += h * PART_OT_RATE; else partRegular += h * PART_RATE;
-      if (r.date) workDays.add(r.date);
-    });
-    partRegular = Math.ceil(partRegular); partOt = Math.ceil(partOt);
-    const pd = workDays.size || rows.length;
+    const pp = calcPartPay(rows, pay, parsed.agreed_hours || 0);
+    const partRegular = Math.ceil(pp.regRaw), partOt = Math.ceil(pp.otRaw);
+    const pd = pp.days || rows.length;
     if (pd > 0) items.push({ label: '工作天數', display: `${pd} 天` });
     if (partRegular > 0) items.push({ label: '工時薪資', amount: partRegular });
     if (partOt > 0) items.push({ label: '加班費', amount: partOt });
@@ -7522,10 +7741,8 @@ async function printAllPhPaySlips() {
       let cols = [];
       if (type === 'nurse') {
         if (isPart) {
-          const PART_RATE = pay.part_rate, PART_OT_RATE = payPartOtRate(pay);
-          let partReg = 0, partOt = 0;
-          (p.rows||[]).forEach(r => { const m=calcMinutes(r.start,r.end); if(m<=0)return; const h=m/60; if(r.isOt)partOt+=h*PART_OT_RATE;else partReg+=h*PART_RATE; });
-          partReg=Math.ceil(partReg); partOt=Math.ceil(partOt);
+          const pp = calcPartPay(p.rows || [], pay, p.agreed_hours || 0);
+          const partReg = Math.ceil(pp.regRaw), partOt = Math.ceil(pp.otRaw);
           cols = [
             {g:'薪資',h:'工時薪資',val:v(partReg)},
             {g:'',    h:'加班費',  val:v(partOt)},
@@ -7763,8 +7980,8 @@ async function loadPhSalRecord(id) {
     _phSlipEnd   = parsed.slip_end   || '';
     const ssv = document.getElementById('ph-slip-start-val');
     const sev = document.getElementById('ph-slip-end-val');
-    if (ssv) ssv.textContent = _phSlipStart || '開始日期（選填）';
-    if (sev) sev.textContent = _phSlipEnd   || '結束日期（選填）';
+    if (ssv) ssv.textContent = _phSlipStart || '開始日期';
+    if (sev) sev.textContent = _phSlipEnd   || '結束日期';
     const scb = document.getElementById('ph-slip-clear');
     if (scb) scb.style.display = (_phSlipStart || _phSlipEnd) ? '' : 'none';
     _phRegRows = Array.isArray(parsed.reg_rows) ? parsed.reg_rows : [];
@@ -7926,12 +8143,22 @@ function recalcBonusInline() {
   if ($('bi-avg')) $('bi-avg').textContent = avg.toFixed(1) + '%';
   if ($('bi-result')) $('bi-result').textContent = base > 0 ? 'NT$ ' + _bonusCalculated.toLocaleString('zh-TW') : '—';
 
+  const biSum = $('bi-summary');
+  if (biSum) biSum.textContent = _bonusCalculated > 0 ? `本月 ${fmtNT(_bonusCalculated)} 元` : '本月未發';
   const bonusAmt = $('sal-bonus-amt');
   if (bonusAmt) {
     bonusAmt.textContent = _bonusCalculated > 0 ? fmtNT(_bonusCalculated) : '—';
     bonusAmt.className = 'sal-amount' + (_bonusCalculated > 0 ? '' : ' muted');
   }
   recalcSalary();
+}
+
+// 不定期獎金 calculator stays folded until it's needed; a saved slip with a bonus opens it.
+function toggleBonusCalc(open) {
+  const wrap = $('bi-wrap');
+  const show = open === undefined ? wrap.style.display === 'none' : open;
+  wrap.style.display = show ? '' : 'none';
+  $('bi-toggle').textContent = show ? '收起' : '計算獎金';
 }
 
 function toggleBatchBonus() {
@@ -7964,10 +8191,10 @@ function renderOtRows() {
           _SPK_CAL + '<span class="spk-val">' + dv + '</span>' +
         '</button>' +
         timeCells +
-        (isPart
+        (isPart && !salAgreedH()
           ? '<label class="sal-part-ot-chk"><input type="checkbox" id="sal-ot-isot-' + i + '"' + (r.isOt ? ' checked' : '') +
             ' onchange="_salOtRows[' + i + '].isOt=this.checked;recalcSalary()"> 加班</label>'
-          : '<span class="sal-ot-tag" id="sal-ot-tag-' + i + '"></span>') +
+          : isPart ? '' : '<span class="sal-ot-tag" id="sal-ot-tag-' + i + '"></span>') +
         '<span style="color:var(--text-2);font-size:12.5px;font-variant-numeric:tabular-nums;flex:1"' +
               ' id="sal-ot-result-' + i + '"></span>' +
         '<button class="sal-del" onclick="removeOtRow(' + i + ')">\u00d7</button>' +
@@ -7982,26 +8209,25 @@ function recalcSalary() {
   // NOTE: does NOT call renderOtRows() — that would destroy date-pickers.
   // Instead, update only the tag/result spans by id.
 
-  const partNote = `兼職時薪：${fmtNT(_salPay.part_rate)} 元/h（一般）；${fmtNT(Math.ceil(payPartOtRate(_salPay)))} 元/h（加班，${fmtNT(_salPay.part_rate)} × 1.34）`;
+  const partNote = `兼職時薪：${fmtNT(_salPay.part_rate)} 元/h（一般）；加班前 2 小時 ${fmtNT(Math.ceil(payPartOtRate(_salPay)))} 元/h（× 1.34），之後 ${fmtNT(Math.ceil(payPartOt2Rate(_salPay)))} 元/h（× 1.67）`;
   $('sal-part-rate-note').textContent = partNote;
+  $('sal-part-ot-hint').textContent = _salPay.part_ot_after_agreed === 0
+    ? '每天超過 8 小時的部分自動算加班（約定工時到 8 小時之間按一般時薪）'
+    : '每天超過約定工時的部分自動算加班';
   $('sal-base').textContent = fmtNT(_salPay.base);
   $('sal-license-amt').textContent = _salPay.license > 0 ? fmtNT(_salPay.license) : '—';
 
   if (_salMode === 'part') {
-    const PART_RATE    = _salPay.part_rate;
-    const PART_OT_RATE = payPartOtRate(_salPay);
-    let partPay = 0;
+    const pp = calcPartPay(_salOtRows, _salPay, salAgreedH());
     _salOtRows.forEach((r, i) => {
-      const mins = calcMinutes(r.start, r.end);
       const resEl = document.getElementById(`sal-ot-result-${i}`);
-      if (mins <= 0) { if (resEl) resEl.textContent = ''; return; }
-      const h = mins / 60;
-      const rate = r.isOt ? PART_OT_RATE : PART_RATE;
-      const pay  = h * rate;
-      partPay += pay;
-      if (resEl) resEl.textContent = `${h.toFixed(1)}h × ${fmtNT(rate)} 元/h → ${fmtNT(Math.ceil(pay))} 元`;
+      if (resEl) resEl.textContent = calcMinutes(r.start, r.end) > 0 ? partRowNote(pp.per[i], pp.rates) : '';
     });
-    partPay = Math.ceil(partPay);
+    const partPay = Math.ceil(pp.regRaw + pp.otRaw);
+    const sumEl = $('sal-part-sum');
+    if (sumEl) sumEl.textContent = pp.regH + pp.ot1H + pp.ot2H > 0
+      ? `共 ${pp.days} 天：一般 ${fmtH(pp.regH)}h` + (pp.ot1H ? `，加班 ${fmtH(pp.ot1H)}h（×1.34）` : '') + (pp.ot2H ? `，加班 ${fmtH(pp.ot2H)}h（×1.67）` : '')
+      : '';
     const partLaborIns  = parseInt(($('sal-labor-ins')  || {}).value) || 0;
     const partHealthIns = parseInt(($('sal-health-ins') || {}).value) || 0;
     const partPension   = parseInt(($('sal-pension')    || {}).value) || 0;
@@ -8014,9 +8240,11 @@ function recalcSalary() {
     const partExtrasEl = $('sal-extras-total');
     if (partExtrasEl) partExtrasEl.textContent = (partExtras >= 0 ? '' : '−') + fmtNT(Math.abs(partExtras));
     const partGarn = applyGarnish(partPay + partBonus + partExtras, partLaborIns, partHealthIns);
-    $('sal-ot-total').textContent    = fmtNT(partPay);
+    const partRegPay = Math.ceil(pp.regRaw);
+    $('sal-ot-total').textContent    = fmtNT(partRegPay);
+    $('sal-part-ot-amt').textContent = fmtNT(partPay - partRegPay);
     $('sal-grand-total').textContent = fmtNT(partPay + partBonus + partExtras - partInsDeduct - partGarn) + ' 元';
-    $('sal-hourly-note').textContent = partNote;
+    $('sal-hourly-note').textContent = '';
     return;
   }
 
@@ -8169,18 +8397,9 @@ function printPaySlip() {
 
   let rows = '';
   if (isPart) {
-    const PART_RATE    = _salPay.part_rate;
-    const PART_OT_RATE = payPartOtRate(_salPay);
-    let partRegular = 0, partOt = 0;
-    _salOtRows.forEach(r => {
-      const mins = calcMinutes(r.start, r.end);
-      if (mins <= 0) return;
-      const h = mins / 60;
-      if (r.isOt) partOt += h * PART_OT_RATE;
-      else partRegular += h * PART_RATE;
-    });
-    partRegular = Math.ceil(partRegular);
-    partOt      = Math.ceil(partOt);
+    const pp = calcPartPay(_salOtRows, _salPay, salAgreedH());
+    const partRegular = Math.ceil(pp.regRaw);
+    const partOt      = Math.ceil(pp.otRaw);
     const partDays      = [...new Set(_salOtRows.map(r => r.date).filter(Boolean))].length || _salOtRows.length;
     const partLaborIns  = parseInt(($('sal-labor-ins')  || {}).value) || 0;
     const partHealthIns = parseInt(($('sal-health-ins') || {}).value) || 0;

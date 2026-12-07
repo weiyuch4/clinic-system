@@ -493,10 +493,12 @@ CLINIC_SETTINGS_DEFAULTS: dict = {
     "pay_attendance":             2000,
     "pay_float_base":             7500,
     "pay_part_rate":              250,  # part-time hourly rate
+    "pay_part_hours":             4,    # 兼職 agreed hours per day, default for a nurse's first slip
+    "pay_part_ot_after_agreed":   1,    # 1: 兼職 overtime starts past her agreed hours (better than the law); 0: past 8 h a day (勞基法 §24 minimum)
 }
 
 # Settings that may be 0 (an allowance the clinic doesn't pay); all other ints must be ≥ 1.
-CLINIC_SETTINGS_ZERO_OK = {"pay_license", "pay_attendance", "pay_float_base"}
+CLINIC_SETTINGS_ZERO_OK = {"pay_license", "pay_attendance", "pay_float_base", "pay_part_ot_after_agreed"}
 
 _CREATE_SYNCED_PRESCRIPTIONS = """
     CREATE TABLE IF NOT EXISTS synced_prescriptions (
