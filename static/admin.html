@@ -1296,6 +1296,10 @@ tbody tr:last-child td { border-bottom: none; }
 .sal-li-sick { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; font-size: 12.5px; color: var(--text-2); }
 .sal-li-sick label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 .sal-li-sick .sls-hint { font-size: 11.5px; color: var(--text-3); }
+.sal-head-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.sal-inline-field { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-2); }
+.sal-num { height: var(--ctl-h); width: 52px; border: 1.5px solid var(--border); border-radius: 7px; padding: 0 8px; font-size: 13px; background: var(--card); color: var(--text); text-align: center; }
+.sal-num-w { width: 92px; text-align: right; }
 .sal-part-ot-chk { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-2); white-space: nowrap; cursor: pointer; }
 .sal-part-ot-chk input { cursor: pointer; width: 14px; height: 14px; }
 .sal-part-rate-note { font-size: 12px; color: var(--text-3); padding: 10px 0 4px; display: none; }
@@ -2344,6 +2348,21 @@ select.lfi{-webkit-appearance:none;appearance:none;padding-right:30px;height:var
         </div>
         <div class="sal-calc sal-full-only" id="sal-sick-calc" style="display:none"></div>
 
+        <!-- 曠班扣款 -->
+        <div class="sal-section-head sal-head-row sal-full-only" style="margin-top:18px">
+          <span>曠班（無正當理由未出勤）</span>
+          <button class="btn-sm" style="font-size:11px;padding:4px 10px" onclick="addAbsRow('abs')">＋ 新增</button>
+          <label class="sal-inline-field" id="sal-abs-base-wrap" style="display:none;margin-left:auto">計算用當月工資
+            <input type="number" id="sal-abs-base" class="sal-num sal-num-w" min="0" step="1" oninput="recalcSalary()"> 元
+          </label>
+        </div>
+        <div class="sal-ot-list sal-full-only" id="sal-abs-list" style="margin-bottom:12px"></div>
+        <div class="sal-row sal-full-only" id="sal-abs-row" style="display:none">
+          <span class="sal-label" style="color:var(--red)">曠班扣款</span>
+          <span class="sal-amount" id="sal-abs-deduct" style="color:var(--red)">—</span>
+        </div>
+        <div class="sal-calc sal-full-only" id="sal-abs-calc" style="display:none"></div>
+
         <!-- 勞保/健保扣款 -->
         <div class="sal-section-head" style="margin-top:18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
           <span>法定扣款</span>
@@ -2390,6 +2409,26 @@ select.lfi{-webkit-appearance:none;appearance:none;padding-right:30px;height:var
           <span class="sal-label" style="color:var(--red)">到職日薪資調整</span>
           <span class="sal-amount" id="sal-prorate-deduct" style="color:var(--red)">—</span>
         </div>
+
+        <!-- 法院扣薪（強制執行）-->
+        <div class="sal-section-head" style="margin-top:18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer">
+            <input type="checkbox" id="sal-garn-chk" onchange="toggleGarnish()"> 法院扣薪（執行命令）
+          </label>
+          <div id="sal-inline-fields" style="display:none;align-items:center;gap:10px;flex-wrap:wrap;margin-left:auto">
+            <label class="sal-inline-field">扣押比例 1 /
+              <input type="number" id="sal-garn-den" class="sal-num" min="1" step="1" value="3" oninput="recalcSalary()">
+            </label>
+            <label class="sal-inline-field">保留生活費
+              <input type="number" id="sal-garn-floor" class="sal-num sal-num-w" min="0" step="1" value="0" oninput="recalcSalary()"> 元
+            </label>
+          </div>
+        </div>
+        <div class="sal-row" id="sal-garn-row" style="display:none">
+          <span class="sal-label" style="color:var(--red)">法院扣薪</span>
+          <span class="sal-amount" id="sal-garn-deduct" style="color:var(--red)">—</span>
+        </div>
+        <div class="sal-calc" id="sal-garn-calc" style="display:none"></div>
 
         <!-- 合計 -->
         <hr class="sal-divider">
@@ -2578,6 +2617,21 @@ select.lfi{-webkit-appearance:none;appearance:none;padding-right:30px;height:var
           <span class="sal-label">加班費</span>
           <span class="sal-amount" id="ph-sal-ot-total">0</span>
         </div>
+
+        <!-- 曠班扣款 -->
+        <div class="sal-section-head sal-head-row ph-sal-full-only" style="margin-top:18px">
+          <span>曠班（無正當理由未出勤）</span>
+          <button class="btn-sm" style="font-size:11px;padding:4px 10px" onclick="addAbsRow('pharm-abs')">＋ 新增</button>
+          <label class="sal-inline-field" id="ph-sal-abs-base-wrap" style="display:none;margin-left:auto">計算用當月工資
+            <input type="number" id="ph-sal-abs-base" class="sal-num sal-num-w" min="0" step="1" oninput="recalcPhSalary()"> 元
+          </label>
+        </div>
+        <div class="sal-ot-list ph-sal-full-only" id="ph-sal-abs-list" style="margin-bottom:12px"></div>
+        <div class="sal-row ph-sal-full-only" id="ph-sal-abs-row" style="display:none">
+          <span class="sal-label" style="color:var(--red)">曠班扣款</span>
+          <span class="sal-amount" id="ph-sal-abs-deduct" style="color:var(--red)">—</span>
+        </div>
+        <div class="sal-calc ph-sal-full-only" id="ph-sal-abs-calc" style="display:none"></div>
 
         <!-- 其他獎金 / 扣款 -->
         <div class="sal-section-head" style="margin-top:18px">
@@ -5923,6 +5977,75 @@ function sickCalcHtml(c, p) {
   return steps.join('');
 }
 
+// 曠班 — no work, no pay, and nothing more:
+//   only the scheduled hours actually missed are unpaid (勞基法 §22 全額給付；§26 不得預扣工資作違約金)
+//   時薪 = this month's regular wages (wageParts: [label, amount]; 全勤 only if actually paid) ÷ 30 ÷ 8 (勞動部 107/9/14 說明)
+//   at most one 日工資 (8 h) per date (內政部 74 台內勞字第313275號：以扣發當日工資為限)
+const ABS_DAY_HOURS = 8;
+// baseOverride: a lower 當月工資 the clinic chooses (e.g. 底薪 only); it can never be raised above the legal one.
+function absCalc(wageParts, rows, baseOverride) {
+  const byDate = {};
+  rows.forEach(r => {
+    const h = calcMinutes(r.start, r.end) / 60;
+    if (r.date && h > 0) byDate[r.date] = (byDate[r.date] || 0) + h;
+  });
+  const days = Object.keys(byDate).sort().map(date => ({
+    date, scheduled: byDate[date], hours: Math.min(byDate[date], ABS_DAY_HOURS),
+  }));
+  const hours   = days.reduce((s, d) => s + d.hours, 0);
+  const parts   = wageParts.filter(([, amt]) => amt > 0);
+  const legal   = parts.reduce((s, [, amt]) => s + amt, 0);
+  const monthly = baseOverride > 0 ? Math.min(baseOverride, legal) : legal;
+  const hourly  = monthly / 30 / ABS_DAY_HOURS;
+  return { days, hours, parts, legal, monthly, hourly, deduct: Math.round(hourly * hours) };
+}
+const fmtH = h => (Math.round(h * 100) / 100).toString();
+// One line for slips: 「時薪 166.67 × 6 小時（2 天）」
+const absCalcFormula = c => `時薪 ${fmt2(c.hourly)} × ${fmtH(c.hours)} 小時（${c.days.length} 天）`;
+function absCalcHtml(c) {
+  const md = d => d.slice(5).replace('-', '/');
+  const steps = [];
+  steps.push(`<div class="sc-step"><span class="sc-n">①</span><span>曠班時數：${c.days.map(d => `${md(d.date)} ${fmtH(d.scheduled)}h`
+    + (d.scheduled > d.hours ? `（以 ${ABS_DAY_HOURS}h 計）` : '')).join('、')}，合計 <b>${fmtH(c.hours)}</b> 小時</span></div>`);
+  const wageParts = c.parts.map(([label, amt]) => `${label} ${fmtInt(amt)}`);
+  const base = c.monthly < c.legal
+    ? `自訂當月工資 ${fmtInt(c.monthly)}（不高於（${wageParts.join(' ＋ ')}）= ${fmtInt(c.legal)}）`
+    : `（${wageParts.join(' ＋ ')}）= ${fmtInt(c.monthly)}`;
+  steps.push(`<div class="sc-step"><span class="sc-n">②</span><span>時薪：${base} ÷ 30 ÷ 8 = <b>${fmt2(c.hourly)}</b></span></div>`);
+  steps.push(`<div class="sc-step"><span class="sc-n">③</span><span>曠班扣款：${fmt2(c.hourly)} × ${fmtH(c.hours)} 小時 = <b>${fmtInt(c.deduct)}</b>（四捨五入）</span></div>`);
+  if (c.days.length >= 3) {
+    steps.push(`<div class="sc-step"><span class="sc-n">注意</span><span${c.days.length >= 6 ? ' class="sc-warn"' : ''}>本月曠班 ${c.days.length} 天：無正當理由連續曠工3日（中間休息日不中斷），或一個月內曠工達6日，雇主得不經預告終止契約，須於知悉後30日內為之（勞基法第12條第1項第6款、第2項）</span></div>`);
+  }
+  steps.push(`<div class="sc-src">依據：曠班時間不提供勞務，雇主得不給付該時段工資，但以扣發當日工資為限（內政部74年台內勞字第313275號函），不得另行罰款或預扣工資（勞基法第22條、第26條）。時薪以當月工資 ÷ 30 ÷ 8 計（勞動部107/9/14說明），不含加班費。全勤獎金依病假比例扣發的規定（勞工請假規則第9條）只適用病假，曠班當月是否發全勤依勞資約定或工作規則。</div>`);
+  return steps.join('');
+}
+
+// 法院扣薪 — 強制執行法 §115-1 II（不得逾各期給付三分之一）、§122 II–III（保留生活費＝當地最低生活費 × 1.2）.
+// The 執行命令 decides the share and the 生活費; this only applies its numbers:
+//   可處分薪資 = 應領薪資 − 代扣勞保費 − 代扣健保費（執行命令附註：公法上扣繳的稅費不屬可處分薪資）
+//   扣押 = min(可處分薪資 ÷ 比例, 可處分薪資 − 保留生活費), rounded down (never over the limit)
+function garnCalc(gross, laborIns, healthIns, den, floor) {
+  const net   = gross - laborIns - healthIns;
+  const share = net / den;
+  const room  = Math.max(0, net - floor);
+  return { gross, laborIns, healthIns, net, den, floor, share, room,
+           deduct: Math.max(0, Math.floor(Math.min(share, room))) };
+}
+const garnCalcFormula = c => `可處分薪資 ${fmtInt(c.net)}，取 1/${c.den}（${fmtInt(Math.floor(c.share))}）與扣除保留生活費 ${fmtInt(c.floor)} 後（${fmtInt(c.room)}）較低者`;
+function garnCalcHtml(c) {
+  const ins = [c.laborIns > 0 && `勞保 ${fmtInt(c.laborIns)}`, c.healthIns > 0 && `健保 ${fmtInt(c.healthIns)}`].filter(Boolean);
+  const steps = [
+    `<div class="sc-step"><span class="sc-n">①</span><span>可處分薪資：應領 ${fmtInt(c.gross)}${ins.length ? ' − ' + ins.join(' − ') : ''} = <b>${fmtInt(c.net)}</b></span></div>`,
+    `<div class="sc-step"><span class="sc-n">②</span><span>比例上限：${fmtInt(c.net)} ÷ ${c.den} = <b>${fmtInt(Math.floor(c.share))}</b>`
+      + (c.den < 3 ? '　<span class="sc-warn">超過三分之一，須執行命令依第115條之1第3項明定</span>' : '') + `</span></div>`,
+    `<div class="sc-step"><span class="sc-n">③</span><span>保留生活費：${fmtInt(c.net)} − ${fmtInt(c.floor)} = <b>${fmtInt(c.room)}</b>`
+      + (c.floor === 0 ? '　<span class="sc-warn">請填執行命令寫的生活費數額</span>' : '') + `</span></div>`,
+    `<div class="sc-step"><span class="sc-n">④</span><span>法院扣薪：取較低者 = <b>${fmtInt(c.deduct)}</b>（無條件捨去）</span></div>`,
+    `<div class="sc-src">依據：強制執行法第115條之1第2項（薪資扣押不得逾各期給付三分之一）、第122條第2、3項（應保留債務人生活所必需，以當地最低生活費1.2倍計算，有扶養親屬者依執行命令加計）。代扣的勞健保費、所得稅不屬可處分薪資（本頁沒有代扣所得稅；若有代扣，也要先扣除）。扣下的金額依執行命令（收取、移轉或支付轉給命令）交付，不是診所的收入；扣滿債權額及執行費即停止。</div>`,
+  ];
+  return steps.join('');
+}
+
 // A saved slip's 全勤獎金. Slips saved before 2026-11-08 stored the full amount
 // even with sick days (the total was right); reduce those when printing.
 const recAttendance  = (rec, p) => (rec.attendance > 0 && rec.attendance === p.attendance)
@@ -5998,6 +6121,13 @@ async function savePaySettings() {
 // part: same + isOt:bool
 let _salOtRows = [];
 let _salMode = 'full';  // 'full' or 'part'
+// 曠班 rows per tab: {date, start, end, slot?} — one row per missed 診
+const ABS_TABS = {
+  'abs':       { ids: 'sal-abs',    person: 'sal-nurse',     recalc: () => recalcSalary(),   month: () => [_salYear, _salMon] },
+  'pharm-abs': { ids: 'ph-sal-abs', person: 'ph-sal-person', recalc: () => recalcPhSalary(), month: () => [_phSalYear, _phSalMon] },
+};
+const _absRows = { 'abs': [], 'pharm-abs': [] };
+let _salAbs = null, _phSalAbs = null;  // absCalc results for the slips on screen
 
 // ── Month picker ──
 const ZH_MON = ['一','二','三','四','五','六','七','八','九','十','十一','十二'];
@@ -6030,6 +6160,7 @@ let _salPkOpen  = null;   // {section:'ot'|'pharm-ot', idx, field:'date'|'start'
 function _salRows(section) {
   if (section === 'pharm-ot')  return _phSalOtRows;
   if (section === 'pharm-reg') return _phRegRows;
+  if (section in _absRows)     return _absRows[section];
   return _salOtRows;
 }
 let _salDpNavY  = 0, _salDpNavM = 0;
@@ -6110,12 +6241,13 @@ window.salDpSelect = function(day) {
   if (!_salPkOpen) return;
   const section = _salPkOpen.section;
   const val = _salDpNavY + '-' + spkPad2(_salDpNavM) + '-' + spkPad2(day);
-  const rows = _salRows(section);
-  rows[_salPkOpen.idx].date = val;
+  const row = _salRows(section)[_salPkOpen.idx];
+  row.date = val;
   const spn = _salPkOpen.trigger.querySelector('.spk-val');
   if (spn) spn.textContent = val;
   salClosePicker();
-  if (section === 'pharm-ot' || section === 'pharm-reg') recalcPhSalary(); else recalcSalary();
+  if (section in _absRows) { fillAbsFromSchedule(section, row); return; }
+  if (section.startsWith('pharm')) recalcPhSalary(); else recalcSalary();
 };
 
 window.salTpSelH = function(h) {
@@ -6126,7 +6258,7 @@ window.salTpSelH = function(h) {
   const spn = _salPkOpen.trigger.querySelector('.spk-val');
   if (spn) spn.textContent = rows[_salPkOpen.idx][_salPkOpen.field];
   salTpRender();
-  if (_salPkOpen.section === 'pharm-ot' || _salPkOpen.section === 'pharm-reg') recalcPhSalary(); else recalcSalary();
+  if (_salPkOpen.section.startsWith('pharm')) recalcPhSalary(); else recalcSalary();
 };
 
 window.salTpSelM = function(m) {
@@ -6138,7 +6270,7 @@ window.salTpSelM = function(m) {
   const spn = _salPkOpen.trigger.querySelector('.spk-val');
   if (spn) spn.textContent = rows[_salPkOpen.idx][_salPkOpen.field];
   salClosePicker();
-  if (section === 'pharm-ot' || section === 'pharm-reg') recalcPhSalary(); else recalcSalary();
+  if (section.startsWith('pharm')) recalcPhSalary(); else recalcSalary();
 };
 
 function salOpenPicker(section, idx, field, triggerEl) {
@@ -6151,6 +6283,7 @@ function salOpenPicker(section, idx, field, triggerEl) {
     const rows = _salRows(section);
     const v = rows[idx].date;
     if (v) { _salDpNavY = parseInt(v.slice(0,4)); _salDpNavM = parseInt(v.slice(5,7)); }
+    else if (section in _absRows) { [_salDpNavY, _salDpNavM] = ABS_TABS[section].month(); }
     else   { const n = new Date(); _salDpNavY = n.getFullYear(); _salDpNavM = n.getMonth()+1; }
     salDpRender();
     if (left + 248 > window.innerWidth - 8) left = window.innerWidth - 256;
@@ -6350,6 +6483,9 @@ function _currentSalaryPayload() {
                   pension: parseInt(($('sal-pension')||{}).value)||0,
                   unworked_days: parseInt(($('sal-unworked-days')||{}).value)||0,
                   sick: (!isPart && _salSick && _salSick.sickDays > 0) ? _salSick : null,
+                  abs_rows: isPart ? [] : _absRows['abs'],
+                  abs: (!isPart && _salAbs.hours > 0) ? _salAbs : null,
+                  garn: _salGarn,
                   pay: _salPay}),
   };
 }
@@ -6438,7 +6574,13 @@ function loadSalaryRecord(record) {
   // restore proration
   if ($('sal-unworked-days')) $('sal-unworked-days').value = parsed.unworked_days || 0;
 
-  recalcSalary();
+  $('sal-garn-chk').checked = !!parsed.garn;
+  $('sal-garn-den').value    = parsed.garn ? parsed.garn.den : 3;
+  $('sal-garn-floor').value  = parsed.garn ? parsed.garn.floor : 0;
+  $('sal-inline-fields').style.display = parsed.garn ? 'inline-flex' : 'none';
+  $('sal-abs-base').value = parsed.abs && parsed.abs.monthly < parsed.abs.legal ? parsed.abs.monthly : '';
+  _absRows['abs'] = parsed.abs_rows || [];
+  renderAbsRows('abs');
   setEditingRecord(record.id);
   loadYearlySickDays();
 }
@@ -6630,6 +6772,82 @@ function removeOtRow(i) {
   _salOtRows.splice(i, 1);
   renderOtRows();
   recalcSalary();
+}
+
+function addAbsRow(section) {
+  // nurse 全勤 off by default; re-tick if the 約定 says so
+  if (section === 'abs' && !_absRows.abs.length) $('sal-attendance-chk').checked = false;
+  _absRows[section].push({ date: '', start: '', end: '' });
+  renderAbsRows(section);
+}
+
+function removeAbsRow(section, i) {
+  _absRows[section].splice(i, 1);
+  renderAbsRows(section);
+}
+
+// 法院扣薪: settings come from the 執行命令 and stay with the slip
+let _salGarn = null;  // garnCalc result while 法院扣薪 is on
+function toggleGarnish() {
+  $('sal-inline-fields').style.display = $('sal-garn-chk').checked ? 'inline-flex' : 'none';
+  recalcSalary();
+}
+function applyGarnish(gross, laborIns, healthIns) {
+  const on = $('sal-garn-chk').checked;
+  _salGarn = on ? garnCalc(gross, laborIns, healthIns,
+                           Math.max(1, parseInt($('sal-garn-den').value) || 3),
+                           Math.max(0, parseInt($('sal-garn-floor').value) || 0)) : null;
+  $('sal-garn-row').style.display = on ? '' : 'none';
+  $('sal-garn-deduct').textContent = on && _salGarn.deduct > 0 ? `−${fmtNT(_salGarn.deduct)}` : '—';
+  $('sal-garn-calc').style.display = on ? '' : 'none';
+  $('sal-garn-calc').innerHTML = on ? garnCalcHtml(_salGarn) : '';
+  return on ? _salGarn.deduct : 0;
+}
+
+// Picking a date fills that day's scheduled 診 (病假 slots excluded) so the hours match the 排班表.
+async function fillAbsFromSchedule(section, row) {
+  const { shifts } = await api(`/api/schedule/month?month=${row.date.slice(0, 7)}`);
+  const slots = shifts.filter(s => s.nurse === $(ABS_TABS[section].person).value && s.shift_date === row.date
+                                 && s.start_time && s.end_time && !s.leave);
+  if (slots.length) {
+    const others = _absRows[section].filter(r => r !== row && r.date !== row.date);
+    _absRows[section] = [...others, ...slots.map(s => ({ date: row.date, start: s.start_time, end: s.end_time, slot: s.slot }))]
+      .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+  }
+  renderAbsRows(section);
+}
+
+function renderAbsRows(section) {
+  salClosePicker();
+  const trigger = (i, field, icon, val, empty) =>
+    `<button class="sal-pick-trigger" onclick="salOpenPicker('${section}',${i},'${field}',this)">${icon}<span class="spk-val">${val || empty}</span></button>`;
+  $(ABS_TABS[section].ids + '-list').innerHTML = _absRows[section].map((r, i) => {
+    const h = calcMinutes(r.start, r.end) / 60;
+    return '<div class="sal-ot-entry">' +
+      trigger(i, 'date', _SPK_CAL, r.date, '選擇日期') +
+      trigger(i, 'start', _SPK_CLK, r.start, '開始') +
+      '<span class="sal-time-sep">—</span>' +
+      trigger(i, 'end', _SPK_CLK, r.end, '結束') +
+      `<span style="color:var(--text-2);font-size:12.5px;font-variant-numeric:tabular-nums;flex:1">${[r.slot, h > 0 ? fmtH(h) + 'h' : ''].filter(Boolean).join(' · ')}</span>` +
+      `<button class="sal-del" onclick="removeAbsRow('${section}',${i})">\u00d7</button>` +
+    '</div>';
+  }).join('');
+  ABS_TABS[section].recalc();
+}
+
+// Runs absCalc for a tab and paints its 曠班 rows, base field and breakdown; returns the result.
+function updateAbs(section, wageParts) {
+  const id = ABS_TABS[section].ids, rows = _absRows[section];
+  const baseEl = $(id + '-base');
+  const c = absCalc(wageParts, rows, parseInt(baseEl.value) || 0);
+  $(id + '-base-wrap').style.display = rows.length ? 'inline-flex' : 'none';
+  baseEl.placeholder = fmtInt(c.legal);
+  if ((parseInt(baseEl.value) || 0) > c.legal) baseEl.value = c.legal;
+  $(id + '-row').style.display = c.deduct > 0 ? '' : 'none';
+  $(id + '-deduct').textContent = c.deduct > 0 ? `−${fmtNT(c.deduct)}` : '—';
+  $(id + '-calc').style.display = c.hours > 0 ? '' : 'none';
+  $(id + '-calc').innerHTML = c.hours > 0 ? absCalcHtml(c) : '';
+  return c;
 }
 
 // ── Pharmacist salary tab ──────────────────────────────────────────────────
@@ -6892,6 +7110,9 @@ function recalcPhSalary() {
   $('ph-sal-ot-total').textContent = fmtNT(otTotal);
   total += otTotal;
 
+  _phSalAbs = isPart ? null : updateAbs('pharm-abs', [['月薪', _phSalBase]]);
+  if (_phSalAbs) total -= _phSalAbs.deduct;
+
   let regTotal = 0;
   _phRegRows.forEach((row, i) => {
     const mins = calcMinutes(row.start, row.end);
@@ -7083,6 +7304,8 @@ function printPhPaySlip() {
       ${(()=>{ let t=0; _phRegRows.forEach(r=>{const m=calcMinutes(r.start,r.end);t+=Math.round((m/60)*_phSalHourlyRate);}); return t>0?`<tr><td>上班合計</td><td>NT$ ${t.toLocaleString('zh-TW')}</td></tr>`:''; })()}
       ${_phSalExtras.filter(e=>e.amount>0).map(e=>`<tr><td>${esc(e.name||'其他獎金')}</td><td>NT$ ${Math.abs(e.amount).toLocaleString('zh-TW')}</td></tr>`).join('')}
       ${_phSalExtras.filter(e=>e.amount<0).map(e=>`<tr style="color:#dc2626"><td>${esc(e.name||'其他扣款')}</td><td>−NT$ ${Math.abs(e.amount).toLocaleString('zh-TW')}</td></tr>`).join('')}
+      ${_phSalAbs.deduct > 0 ? `<tr style="color:#dc2626"><td>曠班扣款</td><td>−NT$ ${_phSalAbs.deduct.toLocaleString('zh-TW')}</td></tr>
+        <tr><td colspan="2" style="font-size:11px;color:#666;padding-top:0">${absCalcFormula(_phSalAbs)}（時薪＝當月工資 ÷ 30 ÷ 8，只扣未出勤時數）</td></tr>` : ''}
       ${laborIns  > 0 ? `<tr style="color:#dc2626"><td>勞保自付額</td><td>−NT$ ${laborIns.toLocaleString('zh-TW')}</td></tr>` : ''}
       ${healthIns > 0 ? `<tr style="color:#dc2626"><td>健保自付額</td><td>−NT$ ${healthIns.toLocaleString('zh-TW')}</td></tr>` : ''}
       ${(typeof pension !== 'undefined' && pension > 0) ? `<tr style="color:#dc2626"><td>勞退自提</td><td>−NT$ ${pension.toLocaleString('zh-TW')}</td></tr>` : ''}
@@ -7187,12 +7410,20 @@ function _buildNurseSlipItems(parsed, rec) {
     if (sd > 0) items.push({ label: `病假扣款 (${sickDays}天)`, amount: -sd, red: true });
     if (sc && sd > 0) items.push({ label: '　計算', display: sickCalcFormula(sc) });
   }
+  if (!isPart && parsed.abs) {
+    items.push({ label: '曠班扣款', amount: -parsed.abs.deduct, red: true });
+    items.push({ label: '　計算', display: absCalcFormula(parsed.abs) });
+  }
   if (laborIns > 0) items.push({ label: '勞保自付額', amount: -laborIns, red: true });
   if (healthIns > 0) items.push({ label: '健保自付額', amount: -healthIns, red: true });
   if (pension > 0) items.push({ label: '勞退自提', amount: -pension, red: true });
   if (!isPart && unworkedDays > 0) {
     const pd2 = Math.round(payFullMonthly(pay) / daysInMonth * unworkedDays);
     if (pd2 > 0) items.push({ label: `到職日調整 (${unworkedDays}天)`, amount: -pd2, red: true });
+  }
+  if (parsed.garn && parsed.garn.deduct > 0) {
+    items.push({ label: '法院扣薪', amount: -parsed.garn.deduct, red: true });
+    items.push({ label: '　計算', display: garnCalcFormula(parsed.garn) });
   }
   return { items, slipStart: '', slipEnd: '' };
 }
@@ -7233,6 +7464,10 @@ function _buildSlipItems(parsed) {
   if (laborIns > 0) items.push({ label: '勞保自付額', amount: -laborIns, red: true });
   if (healthIns > 0) items.push({ label: '健保自付額', amount: -healthIns, red: true });
   if (pension > 0) items.push({ label: '勞退自提', amount: -pension, red: true });
+  if (!isPart && parsed.abs) {
+    items.push({ label: '曠班扣款', amount: -parsed.abs.deduct, red: true });
+    items.push({ label: '　計算', display: absCalcFormula(parsed.abs) });
+  }
   return { items, slipStart: parsed.slip_start || '', slipEnd: parsed.slip_end || '' };
 }
 
@@ -7279,7 +7514,9 @@ async function printAllPhPaySlips() {
       const sickDeduct = (type==='nurse' && !isPart && sickDays>0)
         ? (p.sick ? p.sick.deduct : Math.round(payFullMonthly(pay)/dim*sickDays*0.5)) : 0;
       const prorateDeduct = (type==='nurse' && !isPart && (p.unworked_days||0)>0) ? Math.round(payFullMonthly(pay)/dim*p.unworked_days) : 0;
-      const otherDeduct = sickDeduct + prorateDeduct + negExtras;
+      const absDeduct = (!isPart && p.abs) ? p.abs.deduct : 0;
+      const garnDeduct = (type==='nurse' && p.garn) ? p.garn.deduct : 0;
+      const otherDeduct = sickDeduct + absDeduct + garnDeduct + prorateDeduct + negExtras;
 
       // Build columns: [{ h1group, h2label, value }]
       let cols = [];
@@ -7435,6 +7672,8 @@ function _currentPhSalaryPayload() {
                      health_ins: parseInt(($('ph-sal-health-ins') || {}).value) || 0,
                      pension: parseInt(($('ph-sal-pension') || {}).value) || 0,
                      reg_rows: _phRegRows,
+                     abs_rows: isPart ? [] : _absRows['pharm-abs'],
+                     abs: (!isPart && _phSalAbs.hours > 0) ? _phSalAbs : null,
                      slip_start: _phSlipStart, slip_end: _phSlipEnd,
                      _role: 'pharm' };
                    if (isPart) {
@@ -7529,10 +7768,12 @@ async function loadPhSalRecord(id) {
     const scb = document.getElementById('ph-slip-clear');
     if (scb) scb.style.display = (_phSlipStart || _phSlipEnd) ? '' : 'none';
     _phRegRows = Array.isArray(parsed.reg_rows) ? parsed.reg_rows : [];
+    $('ph-sal-abs-base').value = parsed.abs && parsed.abs.monthly < parsed.abs.legal ? parsed.abs.monthly : '';
+    _absRows['pharm-abs'] = parsed.abs_rows || [];
     renderPhRegRows();
     renderPhOtRows();
     renderPhSalExtras();
-    recalcPhSalary();
+    renderAbsRows('pharm-abs');
   } catch(e) { alert('載入失敗'); }
 }
 
@@ -7772,8 +8013,9 @@ function recalcSalary() {
     const partExtras = _salExtras.reduce((s, ex) => s + (parseInt(ex.amount) || 0), 0);
     const partExtrasEl = $('sal-extras-total');
     if (partExtrasEl) partExtrasEl.textContent = (partExtras >= 0 ? '' : '−') + fmtNT(Math.abs(partExtras));
+    const partGarn = applyGarnish(partPay + partBonus + partExtras, partLaborIns, partHealthIns);
     $('sal-ot-total').textContent    = fmtNT(partPay);
-    $('sal-grand-total').textContent = fmtNT(partPay + partBonus + partExtras - partInsDeduct) + ' 元';
+    $('sal-grand-total').textContent = fmtNT(partPay + partBonus + partExtras - partInsDeduct - partGarn) + ' 元';
     $('sal-hourly-note').textContent = partNote;
     return;
   }
@@ -7876,6 +8118,10 @@ function recalcSalary() {
   }
   if ($('sal-sick-yearly')) $('sal-sick-yearly').textContent = `今年合計 ${_sickPriorDays + _sickDays} / 30 天`;
 
+  // 曠班扣款 — see absCalc for the rule
+  _salAbs = updateAbs('abs', [['底薪', _salPay.base], ['全勤', attendance], ['執照費', _salPay.license], ['浮動獎金', _salPay.float_base]]);
+  const absDeduct = _salAbs.deduct;
+
   const laborIns  = parseInt(($('sal-labor-ins')  || {}).value) || 0;
   const healthIns = parseInt(($('sal-health-ins') || {}).value) || 0;
   const penAmt    = parseInt(($('sal-pension')    || {}).value) || 0;
@@ -7895,7 +8141,8 @@ function recalcSalary() {
     ? `${fmtNT(prorateBase)} ÷ ${_daysInMonth}天 × ${unworkedDays}天`
     : '';
 
-  const grand = _salPay.base + attendance + _salPay.license + satPay + floatPay + perf + otPay + extrasTotal - sickDeduct - insDeduct - prorateDeduct;
+  const gross = _salPay.base + attendance + _salPay.license + satPay + floatPay + perf + otPay + extrasTotal - sickDeduct - absDeduct - prorateDeduct;
+  const grand = gross - insDeduct - applyGarnish(gross, laborIns, healthIns);
 
   $('sal-attendance-amt').textContent = hasAttendance
     ? (attendance < _salPay.attendance ? `${fmtNT(attendance)} （扣病假 ${_sickDays} 天）` : fmtNT(_salPay.attendance))
@@ -7946,6 +8193,8 @@ function printPaySlip() {
       ${_salExtras.filter(e=>e.amount<0).map(e=>`<tr style="color:#dc2626"><td>${esc(e.name||'其他扣款')}</td><td>−NT$ ${Math.abs(e.amount).toLocaleString('zh-TW')}</td></tr>`).join('')}
       ${partLaborIns  > 0 ? `<tr style="color:#dc2626"><td>勞保自付額</td><td>−NT$ ${partLaborIns.toLocaleString('zh-TW')}</td></tr>` : ''}
       ${partHealthIns > 0 ? `<tr style="color:#dc2626"><td>健保自付額</td><td>−NT$ ${partHealthIns.toLocaleString('zh-TW')}</td></tr>` : ''}
+      ${_salGarn && _salGarn.deduct > 0 ? `<tr style="color:#dc2626"><td>法院扣薪</td><td>−NT$ ${_salGarn.deduct.toLocaleString('zh-TW')}</td></tr>
+        <tr><td colspan="2" style="font-size:11px;color:#666;padding-top:0">${garnCalcFormula(_salGarn)}（強制執行法第115條之1、第122條）</td></tr>` : ''}
     `;
   } else {
     const att  = $('sal-attendance-chk').checked;
@@ -7973,10 +8222,14 @@ function printPaySlip() {
       ${_salExtras.filter(e=>e.amount<0).map(e=>`<tr style="color:#dc2626"><td>${esc(e.name||'其他扣款')}</td><td>−NT$ ${Math.abs(e.amount).toLocaleString('zh-TW')}</td></tr>`).join('')}
       ${sickDays > 0 ? `<tr style="color:#dc2626"><td>病假扣款（${sickDays} 天）</td><td>−NT$ ${sickDeductAmt.toLocaleString('zh-TW')}</td></tr>` : ''}
       ${sickDays > 0 && _salSick ? `<tr><td colspan="2" style="font-size:11px;color:#666;padding-top:0">${sickCalcFormula(_salSick)}（勞工請假規則第4條：30日內工資折半；日工資＝當月工資 ÷ 30）</td></tr>` : ''}
+      ${_salAbs.deduct > 0 ? `<tr style="color:#dc2626"><td>曠班扣款</td><td>−NT$ ${_salAbs.deduct.toLocaleString('zh-TW')}</td></tr>
+        <tr><td colspan="2" style="font-size:11px;color:#666;padding-top:0">${absCalcFormula(_salAbs)}（時薪＝當月工資 ÷ 30 ÷ 8，只扣未出勤時數）</td></tr>` : ''}
       ${laborInsAmt > 0 ? `<tr style="color:#dc2626"><td>勞保自付額</td><td>−NT$ ${laborInsAmt.toLocaleString('zh-TW')}</td></tr>` : ''}
       ${healthInsAmt > 0 ? `<tr style="color:#dc2626"><td>健保自付額</td><td>−NT$ ${healthInsAmt.toLocaleString('zh-TW')}</td></tr>` : ''}
       ${pensionAmt > 0 ? `<tr style="color:#dc2626"><td>勞退自提</td><td>−NT$ ${pensionAmt.toLocaleString('zh-TW')}</td></tr>` : ''}
       ${prorateDeductAmt > 0 ? `<tr style="color:#dc2626"><td>到職日調整</td><td>−NT$ ${prorateDeductAmt.toLocaleString('zh-TW')}</td></tr>` : ''}
+      ${_salGarn && _salGarn.deduct > 0 ? `<tr style="color:#dc2626"><td>法院扣薪</td><td>−NT$ ${_salGarn.deduct.toLocaleString('zh-TW')}</td></tr>
+        <tr><td colspan="2" style="font-size:11px;color:#666;padding-top:0">${garnCalcFormula(_salGarn)}（強制執行法第115條之1、第122條）</td></tr>` : ''}
     `;
   }
 
