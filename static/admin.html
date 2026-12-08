@@ -10,7 +10,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="診所追蹤">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>管理員後台</title>
+<meta name="robots" content="noindex, nofollow">
+<title>管理員後台 — 魏宏杰診所</title>
 <link rel="stylesheet" href="/static/_layout.css?v=106">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0 }
@@ -1872,13 +1873,14 @@ select.lfi{height:var(--ctl-h)}
 <!-- Admin login overlay — shown when sessionStorage has no valid admin token -->
 <div id="adm-overlay" style="display:none;position:fixed;inset:0;z-index:9999;background:#0D1117;align-items:center;justify-content:center">
   <div style="background:#161B27;border:1px solid #262F3E;border-radius:14px;padding:40px;width:360px;max-width:90vw">
+    <div style="font-size:12px;font-weight:600;color:#9ca3af;margin-bottom:4px">魏宏杰診所 · 診所追蹤系統</div>
     <div style="font-size:22px;font-weight:600;color:#f3f4f6;margin-bottom:6px">管理員後台</div>
     <div style="font-size:13px;color:#6b7280;margin-bottom:28px;line-height:1.5">關閉視窗後登入狀態自動清除，不留任何痕跡。</div>
-    <form id="adm-login-form">
+    <form id="adm-login-form" method="post" action="/api/admin/login">
       <label style="display:block;font-size:12px;color:#9ca3af;margin-bottom:5px">帳號</label>
-      <input id="adm-u" type="text" autocomplete="username" style="display:block;width:100%;padding:10px 12px;border:1.5px solid #262F3E;border-radius:8px;background:#0D1117;color:#f3f4f6;font-size:14px;font-family:inherit;outline:none;margin-bottom:16px">
+      <input id="adm-u" name="username" type="text" autocomplete="username" style="display:block;width:100%;padding:10px 12px;border:1.5px solid #262F3E;border-radius:8px;background:#0D1117;color:#f3f4f6;font-size:14px;font-family:inherit;outline:none;margin-bottom:16px">
       <label style="display:block;font-size:12px;color:#9ca3af;margin-bottom:5px">密碼</label>
-      <input id="adm-p" type="password" autocomplete="current-password" style="display:block;width:100%;padding:10px 12px;border:1.5px solid #262F3E;border-radius:8px;background:#0D1117;color:#f3f4f6;font-size:14px;font-family:inherit;outline:none;margin-bottom:20px">
+      <input id="adm-p" name="password" type="password" autocomplete="current-password" style="display:block;width:100%;padding:10px 12px;border:1.5px solid #262F3E;border-radius:8px;background:#0D1117;color:#f3f4f6;font-size:14px;font-family:inherit;outline:none;margin-bottom:20px">
       <div id="adm-err" style="display:none;color:#fca5a5;font-size:12.5px;background:#2A0A0F;border-radius:6px;padding:8px 11px;margin-bottom:14px"></div>
       <button type="submit" style="width:100%;padding:11px;background:#2563EB;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit">登入</button>
     </form>
@@ -2181,7 +2183,7 @@ select.lfi{height:var(--ctl-h)}
         <div class="card-head">
           <span class="card-title" id="sal-ot-card-title">加班記錄</span>
           <span class="card-spacer"></span>
-          <button class="btn-sm sal-part-only" onclick="fillPartFromSchedule()">從排班表帶入</button>
+          <button class="btn-sm" id="sal-sched-btn" onclick="salFillFromSchedule()">從排班表帶入</button>
           <button class="btn-sm" onclick="toggleImportPanel()">匯入護理師記錄</button>
           <button class="btn-sm" onclick="toggleBatchPanel()">批量新增</button>
           <button class="btn-sm" onclick="addOtRow()">＋ 新增</button>
@@ -2202,12 +2204,9 @@ select.lfi{height:var(--ctl-h)}
               <label class="sal-inline-field">周六正常班
                 <input type="number" id="sal-sat-h" class="sal-num sal-num-w" min="0" max="12" step="0.5" placeholder="依排班表" oninput="recalcSalary()"> 小時
               </label>
-              <span class="sal-hint">空白＝依排班表；正常班內算周六加班費，超過的部分算一般加班費</span>
+              <span class="sal-hint">空白＝依排班表的周六班</span>
             </div>
-            <div class="sal-field-row">
-              <span id="sal-sat-sum" class="sal-part-sum"></span>
-              <button class="btn-sm primary" id="sal-sat-apply" style="display:none" onclick="applySatSchedule()"></button>
-            </div>
+            <div id="sal-sat-sum" class="sal-part-sum"></div>
           </div>
           <div id="sal-import-panel" class="sal-sub-panel" style="display:none">
             <div class="sal-field-row">
@@ -2430,9 +2429,9 @@ select.lfi{height:var(--ctl-h)}
     <!-- 薪資單預覽（右側固定） -->
     <aside class="card sal-slip">
       <div class="card-head">
-        <span class="card-title">薪資單</span>
+        <span class="card-title">薪資單<span class="sal-title-sub" id="sal-slip-who"></span></span>
         <span class="card-spacer"></span>
-        <span id="sal-editing-badge" class="sal-edit-badge" style="display:none">編輯已儲存的紀錄</span>
+        <span id="sal-editing-badge" class="sal-edit-badge" style="display:none">已儲存紀錄</span>
       </div>
       <div class="sal-slip-body">
         <div class="sal-slip-group">應發</div>
@@ -2608,7 +2607,7 @@ select.lfi{height:var(--ctl-h)}
               <div class="sal-field-body">
                 <div class="sal-field-row">
                   <span id="ph-sal-hourly-ot-rate-disp" class="sal-strong">335</span> 元/h
-                  <span class="sal-hint">時薪 × 1.34，自動計算</span>
+                  <span class="sal-hint" id="ph-sal-hourly-ot-hint">時薪 × 1.34，自動計算</span>
                 </div>
               </div>
             </div>
@@ -2625,8 +2624,8 @@ select.lfi{height:var(--ctl-h)}
         </div>
       </div>
 
-      <!-- ② 上班記錄 -->
-      <div class="card">
+      <!-- ② 上班記錄 (月薪: extra hours at 時薪; 時薪 mode puts every shift in the next card) -->
+      <div class="card" id="ph-reg-card">
         <div class="card-head">
           <span class="card-title">上班記錄<span class="sal-title-sub">按時數 × 時薪</span></span>
           <span class="card-spacer"></span>
@@ -2640,12 +2639,22 @@ select.lfi{height:var(--ctl-h)}
       <!-- ③ 加班記錄 -->
       <div class="card">
         <div class="card-head">
-          <span class="card-title">加班記錄</span>
+          <span class="card-title" id="ph-sal-ot-card-title">加班記錄</span>
           <span class="card-spacer"></span>
+          <button class="btn-sm ph-sal-part-only" style="display:none" onclick="phFillFromSchedule()" title="帶入他本月排班表上的每一個班">從排班表帶入</button>
           <button class="btn-sm" onclick="togglePhBatchPanel()">批量新增</button>
           <button class="btn-sm" onclick="addPhOtRow()">＋ 新增</button>
         </div>
         <div class="sal-card-body">
+          <div class="ph-sal-part-only sal-part-hours" style="display:none">
+            <div class="sal-field-row">
+              <label class="sal-inline-field">約定每日工時
+                <input type="number" id="ph-sal-agreed-h" class="sal-num" min="0.5" max="12" step="0.5" value="4" oninput="onPhAgreedHours()"> 小時
+              </label>
+              <span class="sal-hint" id="ph-sal-part-ot-hint"></span>
+            </div>
+            <div id="ph-sal-part-sum" class="sal-part-sum"></div>
+          </div>
           <div id="ph-sal-batch-panel" class="sal-batch-panel sal-sub-panel" style="display:none">
             <div class="sal-batch-row">
               <div class="sal-batch-field">
@@ -2733,9 +2742,9 @@ select.lfi{height:var(--ctl-h)}
     <!-- 薪資單預覽 -->
     <aside class="card sal-slip">
       <div class="card-head">
-        <span class="card-title">薪資單</span>
+        <span class="card-title">薪資單<span class="sal-title-sub" id="ph-sal-slip-who"></span></span>
         <span class="card-spacer"></span>
-        <span id="ph-sal-editing-badge" class="sal-edit-badge" style="display:none">編輯已儲存的紀錄</span>
+        <span id="ph-sal-editing-badge" class="sal-edit-badge" style="display:none">已儲存紀錄</span>
       </div>
       <div class="sal-slip-body">
         <div class="sal-slip-group">應發</div>
@@ -6291,10 +6300,44 @@ function stepSalMonth(dir) {
   if (_salMon > 12) { _salMon = 1; _salYear++; }
   if (_salMon < 1)  { _salMon = 12; _salYear--; }
   updateSalMonthDisplay();
-  setEditingRecord(null);
-  loadSalaryHistory();
-  loadYearlySickDays();
-  loadSatSchedule();
+  salEnter(true);
+}
+
+// Each nurse + month has its own slip. Switching away keeps the unsaved form as a draft for this
+// visit; switching to a nurse + month opens its draft, else its newest saved slip, else a clean form.
+// A clean form keeps only her standing 勞健保 / 法院扣薪 when the nurse stays the same.
+const _salDrafts = {};
+let _salKey = '';
+const salKey = () => $('sal-nurse').value ? `${$('sal-nurse').value}|${salMonthStr()}` : '';
+function salBlankRecord(keepStanding) {
+  const nurse = $('sal-nurse').value, m = salMonthStr();
+  const [y, mo] = m.split('-').map(Number);
+  const prev = keepStanding ? {
+    labor_ins: parseInt($('sal-labor-ins').value) || 0, health_ins: parseInt($('sal-health-ins').value) || 0,
+    pension: parseInt($('sal-pension').value) || 0,
+    garn: $('sal-garn-chk').checked ? { den: parseInt($('sal-garn-den').value) || 3, floor: parseInt($('sal-garn-floor').value) || 0 } : null,
+  } : {};
+  return { id: null, attendance: 1, sick_days: 0, ot_entries: JSON.stringify({
+    ...prev, mode: _salMode, rows: [], extras: [], pay: _clinicPay,
+    bonus: { mode: 'fixed', scores: BONUS_CATS.map(() => 100), start: `${m}-01`, end: `${m}-${String(new Date(y, mo, 0).getDate()).padStart(2, '0')}` },
+    agreed_hours: localStorage.getItem('sal_agreed_h_' + nurse) || _clinicPay.part_hours || 4,
+    sat_h: localStorage.getItem('sal_sat_h_' + nurse) || '' }) };
+}
+async function salEnter(keepStanding) {
+  if (_salKey) _salDrafts[_salKey] = { ..._currentSalaryPayload(), id: _salEditingId };
+  const key = _salKey = salKey();
+  loadSalaryRecord(salBlankRecord(keepStanding));  // never show last month's entries while loading
+  updateSlipTitle();
+  if (!key) { loadSalaryHistory(); return; }
+  const records = await loadSalaryHistory();
+  if (salKey() !== key) return;  // switched again while loading
+  const draft = _salDrafts[key];
+  if (draft && (!draft.id || records.some(r => r.id === draft.id))) loadSalaryRecord(draft);
+  else if (records.length) loadSalaryRecord(records[0]);
+}
+function updateSlipTitle() {
+  const n = $('sal-nurse').value;
+  $('sal-slip-who').textContent = n ? `${n} · ${_salYear} 年 ${_salMon} 月` : `${_salYear} 年 ${_salMon} 月`;
 }
 
 // The nurse's Saturday 正常班 this month, from the 排班表. Only hours past it are 一般加班費.
@@ -6324,10 +6367,19 @@ function satMissing() {
   return Object.keys(_salSatSched).sort().filter(d => !have.has(d));
 }
 
+// 從排班表帶入: 兼職 brings every shift, 全職 only the Saturday shifts (the rest of her schedule is her monthly pay).
+function salFillFromSchedule() {
+  if (!$('sal-nurse').value) { Layout.showToast('請先選擇護理師'); return; }
+  if (_salMode === 'part') fillPartFromSchedule(); else applySatSchedule();
+}
+
 // 帶入周六班: add each scheduled Saturday as a row, which fills 周六加班費 and lowers 浮動獎金.
 function applySatSchedule() {
   const add = satMissing().map(d => ({ date: d, start: _salSatSched[d].start, end: _salSatSched[d].end, isOt: false }));
-  if (!add.length) return;
+  if (!add.length) {
+    Layout.showToast(_salSatSched && Object.keys(_salSatSched).length ? '排班表的周六班都已經在清單裡' : '排班表這個月沒有她的周六班');
+    return;
+  }
   _salOtRows = [..._salOtRows, ...add].sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
   renderOtRows();
   Layout.showToast(`已帶入 ${add.length} 個周六班：周六加班費 ${$('sal-sat-amt').textContent} 元，浮動獎金 ${$('sal-float-amt').textContent} 元`);
@@ -6457,11 +6509,13 @@ function setSalMode(mode) {
   const otLabel = $('sal-ot-label');
   if (otLabel) otLabel.textContent = mode === 'part' ? '工時薪資' : '一般加班費';
   $('sal-ot-card-title').textContent = mode === 'part' ? '上班與加班時數' : '加班記錄';
+  $('sal-sched-btn').title = mode === 'part' ? '帶入她本月排班表上的每一個班' : '帶入她本月排班表上的周六班';
   renderOtRows();
 }
 
 function initSalaryTab() {
   updateSalMonthDisplay();
+  updateSlipTitle();
   const sel = $('sal-nurse');
   if (sel.options.length <= 1) {
     api('/api/nurses').then(names => {
@@ -6487,15 +6541,7 @@ let _salEditingId = null;  // null = new record; number = editing existing recor
 
 // reload history when nurse changes; month changes go through stepSalMonth
 document.addEventListener('change', e => {
-  if (e.target.id === 'sal-nurse') {
-    $('sal-agreed-h').value = localStorage.getItem('sal_agreed_h_' + e.target.value) || _clinicPay.part_hours || 4;
-    renderOtRows();
-    setEditingRecord(null);
-    $('sal-sat-h').value = localStorage.getItem('sal_sat_h_' + e.target.value) || '';
-    loadSalaryHistory();
-    loadYearlySickDays();
-    loadSatSchedule();
-  }
+  if (e.target.id === 'sal-nurse') salEnter(false);
   if (e.target.id === 'sal-sat-h') {
     const nurse = $('sal-nurse').value;
     if (nurse) localStorage.setItem('sal_sat_h_' + nurse, e.target.value);  // blank = back to 排班表
@@ -6507,6 +6553,7 @@ function setEditingRecord(id) {
   $('sal-editing-badge').style.display = id ? '' : 'none';
   $('sal-new-btn').style.display = id ? '' : 'none';
   $('sal-save-btn').textContent = id ? '更新記錄' : '儲存薪資記錄';
+  document.querySelectorAll('#sal-history-list .sal-hist-row').forEach(r => r.classList.toggle('selected', id != null && r.dataset.id == id));
   if (!id && _salPay !== _clinicPay) { _salPay = _clinicPay; recalcSalary(); }
   if (!id && _salSatSched === null) loadSatSchedule();  // leaving an old slip: back to the 排班表
 }
@@ -6540,7 +6587,7 @@ function _currentSalaryPayload() {
     total,
     sick_days:   parseFloat(($('sal-sick-days') || {}).value) || 0,
     ot_entries:  JSON.stringify({mode: _salMode, rows: _salOtRows, bonus: bonusCfg, extras: _salExtras,
-                  agreed_hours: isPart ? salAgreedH() : 0,
+                  agreed_hours: salAgreedH(),
                   sat_sched: isPart ? {} : (_salSatSched || null),
                   sat_h: isPart ? '' : $('sal-sat-h').value,
                   labor_ins: parseInt(($('sal-labor-ins')||{}).value)||0,
@@ -6658,11 +6705,12 @@ async function loadSalaryHistory() {
   const nurse = $('sal-nurse').value;
   const month = salMonthStr();
   const card  = $('sal-history-card');
-  if (!nurse) { card.style.display = 'none'; return; }
+  if (!nurse) { card.style.display = 'none'; return []; }
   try {
     const records = await api(`/api/admin/salary?nurse=${encodeURIComponent(nurse)}&month=${encodeURIComponent(month)}`);
-    renderSalaryHistory(records, nurse, month);
-  } catch (_) {}
+    if ($('sal-nurse').value === nurse && salMonthStr() === month) renderSalaryHistory(records, nurse, month);
+    return records;
+  } catch (_) { return []; }
 }
 
 function renderSalaryHistory(records, nurse, month) {
@@ -6677,7 +6725,7 @@ function renderSalaryHistory(records, nurse, month) {
       ? `兼職工時薪資 ${r.ot_pay}`
       : `底薪 ${fmtNT(recPay.base)} ＋ 全勤 ${recAttendance(r, recPay)} ＋ 執照 ${fmtNT(recPay.license)} ＋ 周六 ${r.sat_pay} ＋ 浮動 ${r.float_bonus} ＋ 不定期獎金 ${r.performance} ＋ 加班 ${r.ot_pay}`;
     return `
-    <div class="sal-hist-row${_salEditingId === r.id ? ' selected' : ''}"
+    <div class="sal-hist-row${_salEditingId === r.id ? ' selected' : ''}" data-id="${r.id}"
          onclick="selectSalHistRow(this, ${JSON.stringify(r).replace(/"/g, '&quot;')})">
       <span class="sal-hist-total">${parseInt(r.total).toLocaleString('zh-TW')} 元</span>
       <div class="sal-hist-detail">
@@ -6991,8 +7039,39 @@ function stepPhSalMonth(dir) {
   if (_phSalMon > 12) { _phSalMon = 1; _phSalYear++; }
   if (_phSalMon < 1)  { _phSalMon = 12; _phSalYear--; }
   updatePhSalMonthDisplay();
-  setPhEditingRecord(null);
-  loadPhSalaryHistory();
+  phSalEnter(true);
+}
+
+// Same as the nurse tab: one slip per 藥師 + month, drafts kept while the page is open.
+const _phSalDrafts = {};
+let _phSalKey = '';
+const phSalKey = () => $('ph-sal-person').value ? `${$('ph-sal-person').value}|${phSalMonthStr()}` : '';
+function phSalBlankRecord(keepStanding) {
+  const person = $('ph-sal-person').value;
+  const keep = keepStanding ? {
+    base: _phSalBase, base_note: _phSalBaseNote, ot_rate: _phSalOtRate, hourly_rate: _phSalHourlyRate,
+    labor_ins: parseInt($('ph-sal-labor-ins').value) || 0, health_ins: parseInt($('ph-sal-health-ins').value) || 0,
+    pension: parseInt($('ph-sal-pension').value) || 0,
+  } : { base: _clinicPay.base, base_note: '', ot_rate: payOtRate(_clinicPay), hourly_rate: _clinicPay.part_rate };
+  keep.attendance = keepStanding ? _phSalAttendance : _clinicPay.attendance;
+  return { id: null, ot_entries: JSON.stringify({ ...keep, mode: _phSalMode, rows: [], reg_rows: [], extras: [],
+    agreed_hours: localStorage.getItem('ph_agreed_h_' + person) || _clinicPay.part_hours || 4 }) };
+}
+async function phSalEnter(keepStanding) {
+  if (_phSalKey) _phSalDrafts[_phSalKey] = { ..._currentPhSalaryPayload(), id: _phSalEditingId };
+  const key = _phSalKey = phSalKey();
+  phApplyRecord(phSalBlankRecord(keepStanding));
+  updatePhSlipTitle();
+  if (!key) { loadPhSalaryHistory(); return; }
+  const recs = await loadPhSalaryHistory();
+  if (phSalKey() !== key) return;
+  const draft = _phSalDrafts[key];
+  if (draft && (!draft.id || recs.some(r => r.id === draft.id))) phApplyRecord(draft);
+  else if (recs.length) phApplyRecord(recs[0]);
+}
+function updatePhSlipTitle() {
+  const n = $('ph-sal-person').value, m = `${_phSalYear} 年 ${_phSalMon} 月`;
+  $('ph-sal-slip-who').textContent = n ? `${n} · ${m}` : m;
 }
 
 function setPhSalMode(mode) {
@@ -7000,6 +7079,8 @@ function setPhSalMode(mode) {
   document.querySelectorAll('#ph-sal-mode-toggle .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.phmode === mode));
   const isFull = mode === 'full';
   document.querySelectorAll('#sal-pharm-pane .ph-sal-full-only').forEach(el => el.style.display = isFull ? '' : 'none');
+  document.querySelectorAll('#sal-pharm-pane .ph-sal-part-only').forEach(el => el.style.display = isFull ? 'none' : '');
+  $('ph-sal-ot-card-title').textContent = isFull ? '加班記錄' : '上班與加班時數';
   const partRates = $('ph-sal-part-rates');
   if (partRates) partRates.style.display = isFull ? 'none' : '';
   const otLabel = $('ph-sal-ot-label');
@@ -7014,6 +7095,7 @@ function setPhEditingRecord(id) {
   $('ph-sal-editing-badge').style.display = id ? '' : 'none';
   $('ph-sal-new-btn').style.display = id ? '' : 'none';
   $('ph-sal-save-btn').textContent = id ? '更新記錄' : '儲存薪資記錄';
+  document.querySelectorAll('#ph-sal-history-list .sal-hist-row').forEach(r => r.classList.toggle('selected', id != null && r.dataset.id == id));
 }
 function newPhSalaryRecord() {
   setPhEditingRecord(null);
@@ -7023,6 +7105,62 @@ function newPhSalaryRecord() {
   if ($('ph-sal-base-note-inp')) $('ph-sal-base-note-inp').value = '';
   renderPhRegRows();
   phSlipClearDates();
+}
+
+// 藥師 時薪 pay. `rows` are the hours in the 上班與加班時數 card, `regRows` the separate 上班記錄.
+// With agreed daily hours it splits each day exactly like 兼職 (calcPartPay, same clinic setting);
+// slips saved without agreed hours keep the per-row 加班 tick at the rounded-up ×1.34 rate.
+const phAgreedH = () => parseFloat(($('ph-sal-agreed-h') || {}).value) || 0;
+function phPartPay(rows, regRows, rate, agreedH, afterAgreed, otRate = Math.ceil(rate * 1.34)) {
+  let work = 0, ot = 0, pp = null, regH = 0, otH = 0;
+  const notes = [];
+  if (agreedH > 0) {
+    pp = calcPartPay(rows, { part_rate: rate, part_ot_after_agreed: afterAgreed }, agreedH);
+    work = Math.ceil(pp.regRaw); ot = Math.ceil(pp.otRaw);
+    regH = pp.regH; otH = pp.ot1H + pp.ot2H;
+    rows.forEach((r, i) => notes[i] = calcMinutes(r.start, r.end) > 0 ? partRowNote(pp.per[i], pp.rates) : '');
+  } else {
+    rows.forEach((r, i) => {
+      const m = calcMinutes(r.start, r.end), rr = r.isOt ? otRate : rate, pay = Math.ceil(m / 60 * rr);
+      if (r.isOt) { ot += pay; otH += m / 60; } else { work += pay; regH += m / 60; }
+      notes[i] = m > 0 ? `${(m / 60).toFixed(1)}h × ${fmtNT(rr)} 元/h → ${fmtNT(pay)} 元` : '';
+    });
+  }
+  let reg = 0;
+  regRows.forEach(r => { const m = calcMinutes(r.start, r.end); if (m > 0) { reg += Math.ceil(m / 60 * rate); regH += m / 60; } });
+  return { pp, work, ot, reg, regH, otH, notes };
+}
+let _phSalOtAfter = null;  // the slip's 兼職加班起算 setting; null = today's clinic setting
+const phOtAfter = () => _phSalOtAfter ?? _clinicPay.part_ot_after_agreed;
+const phCurPartPay = () => phPartPay(_phSalOtRows, _phRegRows, _phSalHourlyRate, phAgreedH(), phOtAfter());
+
+function onPhAgreedHours() {
+  const person = $('ph-sal-person').value, h = phAgreedH();
+  if (person && h > 0) localStorage.setItem('ph_agreed_h_' + person, h);
+  renderPhOtRows();
+}
+
+// 時薪: add every shift he has on the 排班表 this month (病假 skipped, rows already here kept).
+async function phFillFromSchedule() {
+  const person = $('ph-sal-person').value, month = phSalMonthStr();
+  if (!person) { Layout.showToast('請先選擇藥師'); return; }
+  let shifts;
+  try { ({ shifts } = await api(`/api/schedule/month?month=${month}`)); }
+  catch (_) { Layout.showToast('排班表載入失敗，請再試一次'); return; }
+  if (phSalKey() !== `${person}|${month}`) return;
+  const have = new Set(_phSalOtRows.map(r => `${r.date} ${r.start} ${r.end}`));
+  const add = shifts
+    .filter(s => s.nurse === person && s.start_time && s.end_time && !s.leave)
+    .map(s => ({ date: s.shift_date, start: s.start_time, end: s.end_time, isOt: false }))
+    .filter(r => !have.has(`${r.date} ${r.start} ${r.end}`));
+  if (!add.length) {
+    Layout.showToast(have.size ? '排班表的班都已經在清單裡' : `排班表 ${month} 沒有 ${person} 的班`);
+    return;
+  }
+  _phSalOtRows = [..._phSalOtRows, ...add].sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+  renderPhOtRows();
+  const h = add.reduce((t, r) => t + calcMinutes(r.start, r.end), 0) / 60;
+  Layout.showToast(`已帶入 ${add.length} 個時段，共 ${fmtH(h)} 小時`);
 }
 
 function renderPhOtRows() {
@@ -7043,7 +7181,7 @@ function renderPhOtRows() {
     const timePart = salPickTrigger('pharm-ot', i, 'start', sv) + '<span class="sal-time-sep">—</span>' + salPickTrigger('pharm-ot', i, 'end', ev);
     return `<div class="sal-ot-entry">
       ${datePart}${timePart}
-      ${isPart ? `<label class="sal-part-ot-chk"><input type="checkbox" id="ph-sal-ot-isot-${i}"${row.isOt ? ' checked' : ''} onchange="_phSalOtRows[${i}].isOt=this.checked;recalcPhSalary()"> 加班</label>` : `<span class="sal-ot-tag" id="ph-sal-ot-tag-${i}"></span>`}
+      ${isPart && phAgreedH() > 0 ? '' : isPart ? `<label class="sal-part-ot-chk"><input type="checkbox" id="ph-sal-ot-isot-${i}"${row.isOt ? ' checked' : ''} onchange="_phSalOtRows[${i}].isOt=this.checked;recalcPhSalary()"> 加班</label>` : `<span class="sal-ot-tag" id="ph-sal-ot-tag-${i}"></span>`}
       <span style="color:var(--text-2);font-size:12.5px;font-variant-numeric:tabular-nums;flex:1" id="ph-sal-ot-result-${i}"></span>
       <button class="sal-del" onclick="removePhOtRow(${i})">×</button>
     </div>`;
@@ -7054,6 +7192,7 @@ function renderPhOtRows() {
 function renderPhRegRows() {
   const list = $('ph-reg-list');
   if (!list) return;
+  $('ph-reg-card').style.display = _phSalMode === 'part' && !_phRegRows.length ? 'none' : '';
   if (!_phRegRows.length) {
     list.innerHTML = '<div style="font-size:12.5px;color:var(--muted);padding:4px 0 8px">尚無上班記錄</div>';
     recalcPhSalary();
@@ -7171,6 +7310,20 @@ function recalcPhSalary() {
   $('ph-sal-base-amt').textContent = fmtNT(_phSalBase);
 
   let satPay = 0, otTotal = 0;
+  const php = isPart ? phCurPartPay() : null;
+  if (isPart) {
+    const pr = _phSalHourlyRate;
+    $('ph-sal-hourly-ot-hint').textContent = phAgreedH() > 0
+      ? `前 2 小時 時薪 × 1.34；之後 × 1.67 為 ${fmtNT(Math.ceil(pr * 1.67))} 元/h`
+      : '時薪 × 1.34，自動計算';
+    $('ph-sal-part-ot-hint').textContent = phOtAfter() === 0
+      ? '每天超過 8 小時的部分自動算加班（約定工時到 8 小時之間按一般時薪）'
+      : '每天超過約定工時的部分自動算加班';
+    const pp = php.pp;
+    $('ph-sal-part-sum').textContent = pp && pp.regH + pp.ot1H + pp.ot2H > 0
+      ? `共 ${pp.days} 天：一般 ${fmtH(pp.regH)}h` + (pp.ot1H ? `，加班 ${fmtH(pp.ot1H)}h（×1.34）` : '') + (pp.ot2H ? `，加班 ${fmtH(pp.ot2H)}h（×1.67）` : '')
+      : '';
+  }
   _phSalOtRows.forEach((row, i) => {
     const mins = calcMinutes(row.start, row.end);
     const info = getDayInfo(row.date);
@@ -7178,11 +7331,7 @@ function recalcPhSalary() {
     const resEl = document.getElementById('ph-sal-ot-result-' + i);
     if (tagEl) { tagEl.className = 'sal-ot-tag'; tagEl.textContent = info.label || ''; if (info.isSaturday) tagEl.classList.add('sat'); }
     if (isPart) {
-      const rate = row.isOt ? _phSalHourlyOtRate : _phSalHourlyRate;
-      const pay = Math.ceil((mins / 60) * rate);
-      otTotal += pay;
-      if (resEl && mins > 0) resEl.textContent = (mins/60).toFixed(1) + 'h × ' + fmtNT(rate) + ' 元/h → ' + fmtNT(pay) + ' 元';
-      else if (resEl) resEl.textContent = '';
+      if (resEl) resEl.textContent = php.notes[i];
     } else {
       if (info.isSaturday) {
         const pay = calcOvertimePay(mins, '休息日', _phSalOtRate);
@@ -7197,6 +7346,7 @@ function recalcPhSalary() {
       }
     }
   });
+  if (isPart) otTotal = php.work + php.ot;
   satPay = Math.ceil(satPay);
   otTotal = Math.ceil(otTotal);
   if (!isPart) {
@@ -7276,23 +7426,13 @@ function printPhPaySlip() {
 
   let rows = '';
   if (isPart) {
-    let regularTotal = 0, otTotal = 0;
-    _phSalOtRows.forEach(r => {
-      const mins = calcMinutes(r.start, r.end);
-      if (mins <= 0) return;
-      const rate = r.isOt ? _phSalHourlyOtRate : _phSalHourlyRate;
-      const pay = Math.round((mins / 60) * rate);
-      if (r.isOt) otTotal += pay; else regularTotal += pay;
-    });
-    let regMins = 0, otMins = 0;
-    _phRegRows.forEach(r => { const m = calcMinutes(r.start, r.end); if (m > 0) regMins += m; });
-    _phSalOtRows.forEach(r => { const m = calcMinutes(r.start, r.end); if (m > 0) otMins += m; });
+    const php = phCurPartPay();
+    const regMins = Math.round(php.regH * 60), otMins = Math.round(php.otH * 60);
     const fmtTime = mins => { const h = Math.floor(mins/60), m = mins%60; return m > 0 ? `${h} 小時 ${m} 分` : `${h} 小時`; };
     const laborIns  = parseInt(($('ph-sal-labor-ins')  || {}).value) || 0;
     const healthIns = parseInt(($('ph-sal-health-ins') || {}).value) || 0;
     const pension   = parseInt(($('ph-sal-pension')    || {}).value) || 0;
-    const regPay = (()=>{ let t=0; _phRegRows.forEach(r=>{const m=calcMinutes(r.start,r.end);t+=Math.round((m/60)*_phSalHourlyRate);}); return t; })();
-    const otPay  = regularTotal + otTotal;
+    const regPay = php.work + php.reg, otPay = php.ot;
     rows = `
       ${regMins > 0 ? `<tr><td>上班時數</td><td>${fmtTime(regMins)}</td></tr>` : ''}
       ${regPay  > 0 ? `<tr><td>上班合計</td><td>NT$ ${regPay.toLocaleString('zh-TW')}</td></tr>` : ''}
@@ -7445,21 +7585,20 @@ function _buildSlipItems(parsed) {
   const pension = parsed.pension || 0;
   const items = [];
   if (!isPart) items.push({ label: `月薪${baseNote ? '（'+baseNote+'）' : ''}`, amount: base });
-  let otTotal = 0;
-  rows.forEach(row => {
-    const mins = calcMinutes(row.start, row.end);
-    if (isPart) {
-      const rate = row.isOt ? hourlyOtRate : hourlyRate;
-      otTotal += Math.ceil((mins / 60) * rate);
-    } else {
+  let otTotal = 0, regTotal = 0;
+  if (isPart) {
+    const x = phPartPay(rows, regRows, hourlyRate, parsed.agreed_hours || 0, parsed.ot_after_agreed ?? 1, hourlyOtRate);
+    if (x.work + x.reg > 0) items.push({ label: '工時薪資', amount: x.work + x.reg });
+    otTotal = x.ot;
+  } else {
+    rows.forEach(row => {
       const info = getDayInfo(row.date);
-      otTotal += calcOvertimePay(mins, info.isSaturday ? '休息日' : '平日', otRate);
-    }
-  });
+      otTotal += calcOvertimePay(calcMinutes(row.start, row.end), info.isSaturday ? '休息日' : '平日', otRate);
+    });
+    regRows.forEach(row => { regTotal += Math.ceil((calcMinutes(row.start, row.end) / 60) * hourlyRate); });
+  }
   otTotal = Math.ceil(otTotal);
   if (otTotal > 0) items.push({ label: '加班費', amount: otTotal });
-  let regTotal = 0;
-  regRows.forEach(row => { regTotal += Math.ceil((calcMinutes(row.start, row.end) / 60) * hourlyRate); });
   if (regTotal > 0) items.push({ label: '上班合計', amount: regTotal });
   extras.filter(e => e.amount > 0).forEach(e => items.push({ label: e.name || '其他獎金', amount: e.amount }));
   extras.filter(e => e.amount < 0).forEach(e => items.push({ label: e.name || '其他扣款', amount: e.amount, red: true }));
@@ -7653,12 +7792,7 @@ function _currentPhSalaryPayload() {
     sat_pay:     0,
     float_bonus: 0,
     ot_pay:      (() => {
-                   if (isPart) {
-                     let t = 0;
-                     _phSalOtRows.forEach(r => { const m = calcMinutes(r.start, r.end); if (m > 0) t += Math.ceil((m/60)*(r.isOt ? _phSalHourlyOtRate : _phSalHourlyRate)); });
-                     _phRegRows.forEach(r => { const m = calcMinutes(r.start, r.end); if (m > 0) t += Math.ceil((m/60)*_phSalHourlyRate); });
-                     return t;
-                   }
+                   if (isPart) { const x = phCurPartPay(); return x.work + x.ot + x.reg; }
                    return parseInt(($('ph-sal-ot-total').textContent || '').replace(/,/g, '')) || 0;
                  })(),
     total,
@@ -7677,12 +7811,12 @@ function _currentPhSalaryPayload() {
                      slip_start: $('ph-slip-start').value, slip_end: $('ph-slip-end').value,
                      _role: 'pharm' };
                    if (isPart) {
-                     let reg = 0, ot = 0;
-                     _phSalOtRows.forEach(r => { const m = calcMinutes(r.start, r.end); if (m > 0) { if (r.isOt) ot += Math.ceil((m/60)*_phSalHourlyOtRate); else reg += Math.ceil((m/60)*_phSalHourlyRate); }});
-                     _phRegRows.forEach(r => { const m = calcMinutes(r.start, r.end); if (m > 0) reg += Math.ceil((m/60)*_phSalHourlyRate); });
-                     obj.reg_pay = reg;
-                     obj.ot_pay_only = ot;
+                     const x = phCurPartPay();
+                     obj.reg_pay = x.work + x.reg;
+                     obj.ot_pay_only = x.ot;
+                     obj.ot_after_agreed = phOtAfter();
                    }
+                   obj.agreed_hours = phAgreedH();
                    return obj;
                  })()),
   };
@@ -7701,8 +7835,8 @@ async function savePhSalaryRecord() {
     } else {
       await api('/api/admin/salary', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
     }
-    setPhEditingRecord(null);
-    loadPhSalaryHistory();
+    const recs = await loadPhSalaryHistory();
+    if (!_phSalEditingId && recs[0]) setPhEditingRecord(recs[0].id);  // the slip just saved
   } catch(e) {
     alert('儲存失敗：' + e.message);
   } finally {
@@ -7713,11 +7847,12 @@ async function savePhSalaryRecord() {
 async function loadPhSalaryHistory() {
   const person = $('ph-sal-person') ? $('ph-sal-person').value : '';
   const month  = phSalMonthStr();
-  if (!person) { $('ph-sal-history-card').style.display = 'none'; return; }
+  if (!person) { $('ph-sal-history-card').style.display = 'none'; return []; }
   try {
     const recs = await api(`/api/admin/salary?nurse=${encodeURIComponent(person)}&month=${encodeURIComponent(month)}`);
+    if ($('ph-sal-person').value !== person || phSalMonthStr() !== month) return recs;
     const card = $('ph-sal-history-card');
-    if (!recs.length) { card.style.display = 'none'; return; }
+    if (!recs.length) { card.style.display = 'none'; return recs; }
     card.style.display = '';
     $('ph-sal-history-meta').textContent = `${recs.length} 筆`;
     $('ph-sal-history-list').innerHTML = recs.map(r =>
@@ -7728,48 +7863,54 @@ async function loadPhSalaryHistory() {
         <button class="sal-hist-del" onclick="event.stopPropagation();deletePhSalRecord(${r.id})">刪除</button>
       </div>`
     ).join('');
-  } catch(_) { $('ph-sal-history-card').style.display = 'none'; }
+    return recs;
+  } catch(_) { $('ph-sal-history-card').style.display = 'none'; return []; }
 }
 
 async function loadPhSalRecord(id) {
   try {
     const recs = await api(`/api/admin/salary?nurse=${encodeURIComponent($('ph-sal-person').value)}&month=${encodeURIComponent(phSalMonthStr())}`);
     const rec = recs.find(r => r.id === id);
-    if (!rec) return;
-    setPhEditingRecord(id);
-    document.querySelectorAll('#ph-sal-history-list .sal-hist-row').forEach(r => r.classList.toggle('selected', r.dataset.id == id));
-    let parsed = {};
-    try {
-      parsed = JSON.parse(rec.ot_entries || '{}');
-      if (Array.isArray(parsed)) { _phSalOtRows = parsed; setPhSalMode('full'); }
-      else { _phSalOtRows = parsed.rows || []; setPhSalMode(parsed.mode || 'full'); }
-    } catch(_) { _phSalOtRows = []; setPhSalMode('full'); }
-    _phSalExtras = Array.isArray(parsed.extras) ? parsed.extras : [];
-    _phSalBase         = parsed.base         !== undefined ? parsed.base         : PAY_LEGACY.base;
-    _phSalBaseNote     = parsed.base_note    !== undefined ? parsed.base_note    : '';
-    _phSalAttendance   = parsed.attendance   !== undefined ? parsed.attendance   : PAY_LEGACY.attendance;
-    _phSalOtRate       = parsed.ot_rate      !== undefined ? parsed.ot_rate      : payOtRate(PAY_LEGACY);
-    _phSalHourlyRate   = parsed.hourly_rate  !== undefined ? parsed.hourly_rate  : PAY_LEGACY.part_rate;
-    _phSalHourlyOtRate = Math.ceil(_phSalHourlyRate * 1.34);
-    if ($('ph-sal-base-inp'))           $('ph-sal-base-inp').value           = _phSalBase;
-    if ($('ph-sal-base-note-inp'))      $('ph-sal-base-note-inp').value      = _phSalBaseNote;
-    if ($('ph-sal-ot-rate-inp'))        $('ph-sal-ot-rate-inp').value        = _phSalOtRate;
-    if ($('ph-sal-hourly-rate-inp'))    $('ph-sal-hourly-rate-inp').value    = _phSalHourlyRate;
-    if ($('ph-sal-hourly-ot-rate-disp')) $('ph-sal-hourly-ot-rate-disp').textContent = _phSalHourlyOtRate;
-    if ($('ph-sal-labor-ins'))  $('ph-sal-labor-ins').value  = parsed.labor_ins  || 0;
-    if ($('ph-sal-health-ins')) $('ph-sal-health-ins').value = parsed.health_ins || 0;
-    if ($('ph-sal-pension'))    $('ph-sal-pension').value    = parsed.pension    || 0;
-    $('ph-slip-start').value = parsed.slip_start || '';
-    $('ph-slip-end').value   = parsed.slip_end   || '';
-    phSlipShowClear();
-    _phRegRows = Array.isArray(parsed.reg_rows) ? parsed.reg_rows : [];
-    $('ph-sal-abs-base').value = parsed.abs && parsed.abs.monthly < parsed.abs.legal ? parsed.abs.monthly : '';
-    _absRows['pharm-abs'] = parsed.abs_rows || [];
-    renderPhRegRows();
-    renderPhOtRows();
-    renderPhSalExtras();
-    renderAbsRows('pharm-abs');
+    if (rec) phApplyRecord(rec);
   } catch(e) { alert('載入失敗'); }
+}
+
+// Put a saved slip (or a draft / blank one, id null) on screen.
+function phApplyRecord(rec) {
+  setPhEditingRecord(rec.id);
+  let parsed = {};
+  try {
+    parsed = JSON.parse(rec.ot_entries || '{}');
+    $('ph-sal-agreed-h').value = (!Array.isArray(parsed) && parsed.agreed_hours) || '';
+    _phSalOtAfter = Array.isArray(parsed) ? null : parsed.ot_after_agreed ?? null;
+    if (Array.isArray(parsed)) { _phSalOtRows = parsed; setPhSalMode('full'); }
+    else { _phSalOtRows = parsed.rows || []; setPhSalMode(parsed.mode || 'full'); }
+  } catch(_) { _phSalOtRows = []; setPhSalMode('full'); }
+  _phSalExtras = Array.isArray(parsed.extras) ? parsed.extras : [];
+  _phSalBase         = parsed.base         !== undefined ? parsed.base         : PAY_LEGACY.base;
+  _phSalBaseNote     = parsed.base_note    !== undefined ? parsed.base_note    : '';
+  _phSalAttendance   = parsed.attendance   !== undefined ? parsed.attendance   : PAY_LEGACY.attendance;
+  _phSalOtRate       = parsed.ot_rate      !== undefined ? parsed.ot_rate      : payOtRate(PAY_LEGACY);
+  _phSalHourlyRate   = parsed.hourly_rate  !== undefined ? parsed.hourly_rate  : PAY_LEGACY.part_rate;
+  _phSalHourlyOtRate = Math.ceil(_phSalHourlyRate * 1.34);
+  if ($('ph-sal-base-inp'))           $('ph-sal-base-inp').value           = _phSalBase;
+  if ($('ph-sal-base-note-inp'))      $('ph-sal-base-note-inp').value      = _phSalBaseNote;
+  if ($('ph-sal-ot-rate-inp'))        $('ph-sal-ot-rate-inp').value        = _phSalOtRate;
+  if ($('ph-sal-hourly-rate-inp'))    $('ph-sal-hourly-rate-inp').value    = _phSalHourlyRate;
+  if ($('ph-sal-hourly-ot-rate-disp')) $('ph-sal-hourly-ot-rate-disp').textContent = _phSalHourlyOtRate;
+  if ($('ph-sal-labor-ins'))  $('ph-sal-labor-ins').value  = parsed.labor_ins  || 0;
+  if ($('ph-sal-health-ins')) $('ph-sal-health-ins').value = parsed.health_ins || 0;
+  if ($('ph-sal-pension'))    $('ph-sal-pension').value    = parsed.pension    || 0;
+  $('ph-slip-start').value = parsed.slip_start || '';
+  $('ph-slip-end').value   = parsed.slip_end   || '';
+  phSlipShowClear();
+  _phRegRows = Array.isArray(parsed.reg_rows) ? parsed.reg_rows : [];
+  $('ph-sal-abs-base').value = parsed.abs && parsed.abs.monthly < parsed.abs.legal ? parsed.abs.monthly : '';
+  _absRows['pharm-abs'] = parsed.abs_rows || [];
+  renderPhRegRows();
+  renderPhOtRows();
+  renderPhSalExtras();
+  renderAbsRows('pharm-abs');
 }
 
 async function deletePhSalRecord(id) {
@@ -7798,10 +7939,7 @@ function initPhSalaryTab() {
 }
 
 document.addEventListener('change', e => {
-  if (e.target.id === 'ph-sal-person') {
-    setPhEditingRecord(null);
-    loadPhSalaryHistory();
-  }
+  if (e.target.id === 'ph-sal-person') phSalEnter(false);
 });
 
 function switchSalTab(tab) {
@@ -8090,16 +8228,14 @@ function recalcSalary() {
   }
   const satSum = $('sal-sat-sum');
   if (satSum) {
-    const days = _salSatSched ? Object.keys(_salSatSched).sort() : [];
+    const days = _salSatSched ? Object.keys(_salSatSched) : [];
+    const missing = satMissing().length;
     satSum.textContent = $('sal-sat-h').value !== '' ? ''
       : !_salSatSched ? '這張是舊記錄，周六以 4 小時計'
-      : days.length ? '排班表周六：' + days.map(d => `${+d.slice(5,7)}/${+d.slice(8)} ${_salSatSched[d].start}–${_salSatSched[d].end}`).join('、')
+      : days.length ? `排班表本月有 ${days.length} 個周六班，` +
+          (missing ? `${missing} 個還沒加入（按「從排班表帶入」）。` : '都已加入。') +
+          '正常班內算周六加班費，超過的部分算一般加班費'
       : $('sal-nurse').value ? '排班表這個月沒有她的周六班，周六以 4 小時計' : '';
-    const missing = satMissing();
-    if (days.length && !missing.length && satSum.textContent) satSum.textContent += '（已全部帶入）';
-    const btn = $('sal-sat-apply');
-    btn.style.display = missing.length ? '' : 'none';
-    btn.textContent = missing.length === days.length ? `帶入 ${missing.length} 個周六班` : `帶入其餘 ${missing.length} 個周六班`;
   }
   // satPay and otPay are already integer sums of per-entry ceiled values
   const floatPay = Math.max(0, _salPay.float_base - satPay);

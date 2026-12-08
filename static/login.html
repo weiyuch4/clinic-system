@@ -10,6 +10,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="診所追蹤">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
 <title>登入 — 診所追蹤系統</title>
 <style>
 :root {
@@ -191,7 +192,7 @@ input[type="password"]:focus {
 <div class="card">
   <p class="eyebrow">魏宏杰診所</p>
   <h1>診所追蹤系統</h1>
-  <form id="form" autocomplete="on" novalidate>
+  <form id="form" method="post" action="/auth/login" autocomplete="on" novalidate>
     <div class="field">
       <label for="u">帳號</label>
       <input type="text" id="u" name="username"
