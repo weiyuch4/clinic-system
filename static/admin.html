@@ -2204,7 +2204,10 @@ select.lfi{height:var(--ctl-h)}
               </label>
               <span class="sal-hint">空白＝依排班表；正常班內算周六加班費，超過的部分算一般加班費</span>
             </div>
-            <div id="sal-sat-sum" class="sal-part-sum"></div>
+            <div class="sal-field-row">
+              <span id="sal-sat-sum" class="sal-part-sum"></span>
+              <button class="btn-sm primary" id="sal-sat-apply" style="display:none" onclick="applySatSchedule()"></button>
+            </div>
           </div>
           <div id="sal-import-panel" class="sal-sub-panel" style="display:none">
             <div class="sal-field-row">
@@ -6314,6 +6317,22 @@ async function loadSatSchedule() {
   recalcSalary();
 }
 
+// Scheduled Saturdays that have no row in the list yet.
+function satMissing() {
+  if (!_salSatSched) return [];
+  const have = new Set(_salOtRows.map(r => r.date));
+  return Object.keys(_salSatSched).sort().filter(d => !have.has(d));
+}
+
+// 帶入周六班: add each scheduled Saturday as a row, which fills 周六加班費 and lowers 浮動獎金.
+function applySatSchedule() {
+  const add = satMissing().map(d => ({ date: d, start: _salSatSched[d].start, end: _salSatSched[d].end, isOt: false }));
+  if (!add.length) return;
+  _salOtRows = [..._salOtRows, ...add].sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+  renderOtRows();
+  Layout.showToast(`已帶入 ${add.length} 個周六班：周六加班費 ${$('sal-sat-amt').textContent} 元，浮動獎金 ${$('sal-float-amt').textContent} 元`);
+}
+
 // Minutes of Saturday `date` that count as 周六加班費, and where that number came from.
 function satLimit(date) {
   const manual = parseFloat(($('sal-sat-h') || {}).value);
@@ -8076,6 +8095,11 @@ function recalcSalary() {
       : !_salSatSched ? '這張是舊記錄，周六以 4 小時計'
       : days.length ? '排班表周六：' + days.map(d => `${+d.slice(5,7)}/${+d.slice(8)} ${_salSatSched[d].start}–${_salSatSched[d].end}`).join('、')
       : $('sal-nurse').value ? '排班表這個月沒有她的周六班，周六以 4 小時計' : '';
+    const missing = satMissing();
+    if (days.length && !missing.length && satSum.textContent) satSum.textContent += '（已全部帶入）';
+    const btn = $('sal-sat-apply');
+    btn.style.display = missing.length ? '' : 'none';
+    btn.textContent = missing.length === days.length ? `帶入 ${missing.length} 個周六班` : `帶入其餘 ${missing.length} 個周六班`;
   }
   // satPay and otPay are already integer sums of per-entry ceiled values
   const floatPay = Math.max(0, _salPay.float_base - satPay);
