@@ -10,7 +10,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="診所追蹤">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>管理員後台</title>
+<meta name="robots" content="noindex, nofollow">
+<title>管理員後台 — 魏宏杰診所</title>
 <link rel="stylesheet" href="/static/_layout.css?v=106">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0 }
@@ -1872,13 +1873,14 @@ select.lfi{height:var(--ctl-h)}
 <!-- Admin login overlay — shown when sessionStorage has no valid admin token -->
 <div id="adm-overlay" style="display:none;position:fixed;inset:0;z-index:9999;background:#0D1117;align-items:center;justify-content:center">
   <div style="background:#161B27;border:1px solid #262F3E;border-radius:14px;padding:40px;width:360px;max-width:90vw">
+    <div style="font-size:12px;font-weight:600;color:#9ca3af;margin-bottom:4px">魏宏杰診所 · 診所追蹤系統</div>
     <div style="font-size:22px;font-weight:600;color:#f3f4f6;margin-bottom:6px">管理員後台</div>
     <div style="font-size:13px;color:#6b7280;margin-bottom:28px;line-height:1.5">關閉視窗後登入狀態自動清除，不留任何痕跡。</div>
-    <form id="adm-login-form">
+    <form id="adm-login-form" method="post" action="/api/admin/login">
       <label style="display:block;font-size:12px;color:#9ca3af;margin-bottom:5px">帳號</label>
-      <input id="adm-u" type="text" autocomplete="username" style="display:block;width:100%;padding:10px 12px;border:1.5px solid #262F3E;border-radius:8px;background:#0D1117;color:#f3f4f6;font-size:14px;font-family:inherit;outline:none;margin-bottom:16px">
+      <input id="adm-u" name="username" type="text" autocomplete="username" style="display:block;width:100%;padding:10px 12px;border:1.5px solid #262F3E;border-radius:8px;background:#0D1117;color:#f3f4f6;font-size:14px;font-family:inherit;outline:none;margin-bottom:16px">
       <label style="display:block;font-size:12px;color:#9ca3af;margin-bottom:5px">密碼</label>
-      <input id="adm-p" type="password" autocomplete="current-password" style="display:block;width:100%;padding:10px 12px;border:1.5px solid #262F3E;border-radius:8px;background:#0D1117;color:#f3f4f6;font-size:14px;font-family:inherit;outline:none;margin-bottom:20px">
+      <input id="adm-p" name="password" type="password" autocomplete="current-password" style="display:block;width:100%;padding:10px 12px;border:1.5px solid #262F3E;border-radius:8px;background:#0D1117;color:#f3f4f6;font-size:14px;font-family:inherit;outline:none;margin-bottom:20px">
       <div id="adm-err" style="display:none;color:#fca5a5;font-size:12.5px;background:#2A0A0F;border-radius:6px;padding:8px 11px;margin-bottom:14px"></div>
       <button type="submit" style="width:100%;padding:11px;background:#2563EB;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit">登入</button>
     </form>

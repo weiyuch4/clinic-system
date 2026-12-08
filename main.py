@@ -216,6 +216,31 @@ if environment.IS_TEST_COPY:
         return Response(content=body, status_code=response.status_code, headers=headers)
 
 
+# ── Keep the site out of search engines ───────────────────────────────────────
+# This is a private clinic tool. Telling crawlers not to index or follow it keeps
+# its login pages out of Google, which is where Safe Browsing's phishing scanner
+# finds most of the logins it flags on shared hosting domains like *.up.railway.app.
+_PRIVATE_SITE_HEADERS = {
+    "X-Robots-Tag": "noindex, nofollow, noarchive",
+    "X-Frame-Options": "SAMEORIGIN",           # no one can frame our login page
+    "Referrer-Policy": "same-origin",
+    "Strict-Transport-Security": "max-age=31536000",  # browsers ignore it over plain http
+}
+
+
+@app.middleware("http")
+async def private_site_headers(request: Request, call_next):
+    response = await call_next(request)
+    for k, v in _PRIVATE_SITE_HEADERS.items():
+        response.headers.setdefault(k, v)
+    return response
+
+
+@app.get("/robots.txt", include_in_schema=False)
+def robots_txt() -> Response:
+    return Response("User-agent: *\nDisallow: /\n", media_type="text/plain")
+
+
 @app.get("/healthz")
 def healthz() -> JSONResponse:
     """For Railway's deploy check and the uptime monitor: the app is up and can reach the database.
