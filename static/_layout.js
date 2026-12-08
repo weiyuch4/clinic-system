@@ -49,6 +49,8 @@
     risk:      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
     'blood-recall': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2C9 5 5 9 5 14a7 7 0 0 0 14 0C19 9 15 5 12 2z"/><line x1="12" y1="9" x2="12" y2="14"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
     inventory: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><polyline points="3 8 12 13 21 8"/><line x1="12" y1="13" x2="12" y2="21"/></svg>',
+    date:      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M3 10h18M8 2.5v4M16 2.5v4"/></svg>',
+    time:      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>',
     videos:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 9 15 12 10 15 10 9"/></svg>',
   };
 
@@ -1946,6 +1948,203 @@
     return entry && entry.call_required ? '<span class="pbadge b-call">第2次</span>' : null;
   }
 
+  // ── Date / time pickers ──────────────────────────────
+  // One calendar and one hour:minute list for the whole app. openPicker() drives a
+  // trigger button; every <input type="date|time"> is swapped for such a button
+  // automatically (the input stays in the DOM, hidden, and keeps its value and events).
+  var _pk = null;  // {anchor, type, value, y, m, opts}
+  var _pkDrop = null;
+  var PK_DOW = ['日', '一', '二', '三', '四', '五', '六'];
+
+  function _pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  function _pkEl() {
+    if (_pkDrop) return _pkDrop;
+    _pkDrop = document.createElement('div');
+    _pkDrop.className = 'pk-drop';
+    _pkDrop.hidden = true;
+    _pkDrop.addEventListener('mousedown', function (e) { e.preventDefault(); });  // keep focus on the trigger
+    _pkDrop.addEventListener('click', _pkClick);
+    document.body.appendChild(_pkDrop);
+    return _pkDrop;
+  }
+
+  function _pkRenderDate() {
+    var o = _pk.opts, y = _pk.y, m = _pk.m;
+    var sel = _pk.value, today = localDateStr();
+    var first = new Date(y, m - 1, 1).getDay(), days = new Date(y, m, 0).getDate();
+    var cells = '';
+    for (var b = 0; b < first; b++) cells += '<span></span>';
+    for (var d = 1; d <= days; d++) {
+      var v = y + '-' + _pad2(m) + '-' + _pad2(d);
+      var off = (o.min && v < o.min) || (o.max && v > o.max);
+      cells += '<button type="button" class="pk-day' + (v === sel ? ' sel' : v === today ? ' today' : '') +
+        '" data-day="' + v + '"' + (off ? ' disabled' : '') + '>' + d + '</button>';
+    }
+    return '<div class="pk-cal">' +
+      '<div class="pk-head"><button type="button" class="pk-nav" data-nav="-1" aria-label="上個月"' +
+      (o.min && y + '-' + _pad2(m) + '-01' <= o.min ? ' disabled' : '') + '>' + ICONS.chevron + '</button>' +
+      '<span class="pk-mlbl">' + y + ' 年 ' + m + ' 月</span>' +
+      '<button type="button" class="pk-nav" data-nav="1" aria-label="下個月"' +
+      (o.max && y + '-' + _pad2(m) + '-' + _pad2(days) >= o.max ? ' disabled' : '') + '>' + ICONS.chevron + '</button></div>' +
+      '<div class="pk-grid">' + PK_DOW.map(function (w) { return '<span class="pk-dow">' + w + '</span>'; }).join('') + cells + '</div>' +
+      '<div class="pk-foot"><button type="button" class="pk-link" data-day="' + today + '"' +
+      ((o.min && today < o.min) || (o.max && today > o.max) ? ' disabled' : '') + '>今天</button>' +
+      (o.clearable && sel ? '<button type="button" class="pk-link" data-day="">清除</button>' : '') + '</div></div>';
+  }
+
+  function _pkRenderTime() {
+    var step = _pk.opts.minuteStep || 5;
+    var v = _pk.value || '';
+    var h = v ? parseInt(v.slice(0, 2), 10) : -1;
+    var mm = v ? parseInt(v.slice(3, 5), 10) : -1;
+    var hc = '', mc = '';
+    for (var i = 0; i < 24; i++) hc += '<button type="button" class="pk-opt' + (i === h ? ' sel' : '') + '" data-h="' + i + '">' + _pad2(i) + '</button>';
+    for (var j = 0; j < 60; j += step) mc += '<button type="button" class="pk-opt' + (j === mm ? ' sel' : '') + '" data-m="' + j + '">' + _pad2(j) + '</button>';
+    if (mm >= 0 && mm % step) mc += '<button type="button" class="pk-opt sel" data-m="' + mm + '">' + _pad2(mm) + '</button>';
+    return '<div class="pk-time"><div class="pk-col">' + hc + '</div><span class="pk-sep">:</span><div class="pk-col">' + mc + '</div></div>';
+  }
+
+  function _pkRender() {
+    var el = _pkEl();
+    el.innerHTML = _pk.type === 'date' ? _pkRenderDate() : _pkRenderTime();
+    if (_pk.type === 'time') el.querySelectorAll('.pk-col').forEach(function (col) {
+      var s = col.querySelector('.sel') || col.querySelector('[data-h="8"]');
+      if (s) col.scrollTop = s.offsetTop - (col.clientHeight - s.offsetHeight) / 2;
+    });
+  }
+
+  function _pkPlace() {
+    var el = _pkDrop, r = _pk.anchor.getBoundingClientRect();
+    var w = el.offsetWidth, h = el.offsetHeight;
+    var left = Math.min(r.left, window.innerWidth - w - 8);
+    var top = r.bottom + 6;
+    if (top + h > window.innerHeight - 8 && r.top - h - 6 > 8) top = r.top - h - 6;
+    el.style.left = Math.max(8, left) + 'px';
+    el.style.top = top + 'px';
+  }
+
+  function _pkPick(v, done) {
+    _pk.value = v;
+    var cb = _pk.opts.onPick;
+    if (done) closePicker(); else _pkRender();
+    cb(v);
+  }
+
+  function _pkClick(e) {
+    var b = e.target.closest('button');
+    if (!b || b.disabled || !_pk) return;
+    if (b.dataset.nav) {
+      _pk.m += +b.dataset.nav;
+      if (_pk.m > 12) { _pk.m = 1; _pk.y++; }
+      if (_pk.m < 1) { _pk.m = 12; _pk.y--; }
+      _pkRender();
+    } else if (b.dataset.day !== undefined) {
+      _pkPick(b.dataset.day, true);
+    } else if (b.dataset.h !== undefined) {
+      _pkPick(_pad2(+b.dataset.h) + ':' + (_pk.value ? _pk.value.slice(3, 5) : '00'), false);
+    } else if (b.dataset.m !== undefined) {
+      _pkPick((_pk.value ? _pk.value.slice(0, 2) : '08') + ':' + _pad2(+b.dataset.m), true);
+    }
+  }
+
+  // anchor: the trigger button. opts: {type:'date'|'time', value, onPick(v), min, max, minuteStep, clearable, month:[y,m]}
+  function openPicker(anchor, opts) {
+    var again = _pk && _pk.anchor === anchor;
+    closePicker();
+    if (again) return;
+    var v = opts.value || '';
+    var ym = v && opts.type === 'date' ? [+v.slice(0, 4), +v.slice(5, 7)]
+      : opts.month || [new Date().getFullYear(), new Date().getMonth() + 1];
+    _pk = { anchor: anchor, type: opts.type, value: v, y: ym[0], m: ym[1], opts: opts };
+    var el = _pkEl();
+    el.hidden = false;
+    _pkRender();
+    _pkPlace();
+    anchor.classList.add('open');
+    anchor.setAttribute('aria-expanded', 'true');
+  }
+
+  function closePicker() {
+    if (!_pk) return;
+    _pk.anchor.classList.remove('open');
+    _pk.anchor.setAttribute('aria-expanded', 'false');
+    _pkDrop.hidden = true;
+    _pk = null;
+  }
+
+  document.addEventListener('mousedown', function (e) {
+    if (_pk && !_pk.anchor.contains(e.target) && !_pkDrop.contains(e.target)) closePicker();
+  }, true);
+  document.addEventListener('keydown', function (e) { if (_pk && e.key === 'Escape') closePicker(); });
+  window.addEventListener('resize', closePicker);
+  document.addEventListener('scroll', function (e) { if (_pk && !_pkDrop.contains(e.target)) closePicker(); }, true);
+
+  // Trigger button markup: icon + value (or placeholder). Pages that keep their own
+  // state (salary rows) build triggers with this and call openPicker themselves.
+  function pickerTrigger(type, value, placeholder, attrs) {
+    return '<button type="button" class="pk-trigger' + (value ? '' : ' pk-empty') + '" aria-haspopup="dialog"' + (attrs || '') + '>' +
+      ICONS[type] + '<span class="pk-val">' + escHtml(value || placeholder) + '</span></button>';
+  }
+  function setTriggerValue(btn, value, placeholder) {
+    btn.querySelector('.pk-val').textContent = value || placeholder;
+    btn.classList.toggle('pk-empty', !value);
+  }
+
+  // ── Swap native date/time inputs for the shared picker ──
+  var _valueProp = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+
+  function _enhanceInput(inp) {
+    if (inp.dataset.pk) return;
+    var type = inp.type;
+    inp.dataset.pk = '1';
+    var ph = inp.dataset.placeholder || (type === 'date' ? '選擇日期' : '選擇時間');
+    var wrap = document.createElement('span');
+    wrap.innerHTML = pickerTrigger(type, inp.value, ph);
+    var btn = wrap.firstChild;
+    ['width', 'minWidth', 'maxWidth', 'flex'].forEach(function (k) { if (inp.style[k]) btn.style[k] = inp.style[k]; });
+    if (inp.id) btn.id = inp.id + '-pk';
+    btn.disabled = inp.disabled;
+    inp.classList.add('pk-native');
+    inp.after(btn);
+
+    var paint = function () { setTriggerValue(btn, _valueProp.get.call(inp), ph); };
+    // Code that sets input.value keeps the button in step
+    Object.defineProperty(inp, 'value', {
+      configurable: true,
+      get: function () { return _valueProp.get.call(this); },
+      set: function (v) { _valueProp.set.call(this, v); paint(); },
+    });
+    new MutationObserver(function () { btn.disabled = inp.disabled; }).observe(inp, { attributes: true, attributeFilter: ['disabled'] });
+
+    btn.addEventListener('click', function () {
+      openPicker(btn, {
+        type: type, value: inp.value, min: inp.min, max: inp.max, clearable: !inp.required,
+        minuteStep: inp.step && +inp.step % 60 === 0 && +inp.step < 3600 ? +inp.step / 60 : 5,
+        onPick: function (v) {
+          inp.value = v;
+          inp.dispatchEvent(new Event('input', { bubbles: true }));
+          inp.dispatchEvent(new Event('change', { bubbles: true }));
+        },
+      });
+    });
+  }
+
+  function _enhanceAll(root) {
+    if (root.nodeType !== 1) return;
+    if (root.matches('input[type=date],input[type=time]')) _enhanceInput(root);
+    root.querySelectorAll('input[type=date],input[type=time]').forEach(_enhanceInput);
+  }
+
+  function _startPickers() {
+    _enhanceAll(document.body);
+    new MutationObserver(function (muts) {
+      muts.forEach(function (mu) { mu.addedNodes.forEach(_enhanceAll); });
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _startPickers);
+  else _startPickers();
+
   // ── Export ───────────────────────────────────────────
   window.Layout = {
     presetContactType: presetContactType,
@@ -2002,5 +2201,9 @@
     getReport:         getReport,
     clearReportCache:  _clearReportCache,
     ICONS:             ICONS,
+    openPicker:        openPicker,
+    closePicker:       closePicker,
+    pickerTrigger:     pickerTrigger,
+    setTriggerValue:   setTriggerValue,
   };
 })();

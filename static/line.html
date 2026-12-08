@@ -5,7 +5,7 @@
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>LINE 管理</title>
-<link rel="stylesheet" href="/static/_layout.css?v=105">
+<link rel="stylesheet" href="/static/_layout.css?v=106">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -42,7 +42,7 @@ body{background:var(--bg);color:var(--text-1);font-family:system-ui,-apple-syste
 /* Forms */
 .field{margin-bottom:14px}
 .field label{display:block;font-size:12px;font-weight:500;color:var(--text-2);margin-bottom:4px}
-.field input,.field textarea{width:100%;padding:8px 10px;border:1.5px solid var(--border-mid);border-radius:var(--radius-s);background:var(--bg);color:var(--text-1);font-size:13px;font-family:inherit;outline:none;transition:border-color .15s}
+.field input:not([type=checkbox]),.field textarea{width:100%;padding:8px 10px;border:1.5px solid var(--border-mid);border-radius:var(--radius-s);background:var(--bg);color:var(--text-1);font-size:13px;font-family:inherit;outline:none;transition:border-color .15s}
 .field input:focus,.field textarea:focus{border-color:var(--blue)}
 .field textarea{resize:vertical;min-height:60px}
 .field-row{display:flex;gap:10px}
@@ -100,7 +100,7 @@ tr:last-child td{border-bottom:none}
 /* Import result */
 .import-result{display:none;background:var(--green-bg);border:1px solid #A7F3D0;border-radius:var(--radius-s);padding:10px 14px;font-size:12.5px;color:var(--green);margin-top:10px}
 </style>
-<script src="/static/_layout.js?v=105"></script>
+<script src="/static/_layout.js?v=106"></script>
 <script src="/static/admin-auth.js?v=5"></script>
 </head>
 <body>
@@ -164,7 +164,7 @@ tr:last-child td{border-bottom:none}
 
             <div class="field" style="display:flex;align-items:center;gap:10px">
               <label style="margin:0;font-weight:500">啟用 LINE 功能</label>
-              <input id="s-active" type="checkbox" style="width:auto">
+              <input id="s-active" type="checkbox">
             </div>
 
             <div class="btn-row">
