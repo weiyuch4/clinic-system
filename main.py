@@ -47,7 +47,7 @@ from models import (
     ManualOnHoldRequest, ManualPickupRequest,
     MsptCompleteRequest, MsptManualRemoveRequest, MsptManualRequest, MsptSubmittableEntry,
     NurseEntryRequest, NurseNameRequest, OnHoldRemoveRequest, OnHoldRequest, PublishWeekRequest,
-    RenameUserRequest, ResetPasswordRequest, SalaryRecordRequest, SendLineNotificationsRequest, ShiftEntry, ShiftLeaveRequest, SubmitRequest,
+    RenameUserRequest, ResetPasswordRequest, SalaryRecordRequest, SendLineNotificationsRequest, ShiftEntry, ShiftLeaveRequest, ShiftPresetsRequest, SubmitRequest,
     UnexcludeRequest, UndoLineNotificationRequest, UpdateExclusionReasonRequest,
     BroadcastCreateRequest,
     AiAgentSettingsRequest,
@@ -1264,6 +1264,33 @@ def get_schedule_sick_days(nurse: str, month: str, admin: auth.CurrentUser = Dep
     except Exception:
         logger.exception("get_schedule_sick_days failed for nurse=%s month=%s", nurse, month)
         raise HTTPException(status_code=500, detail="查詢失敗")
+
+
+@app.get("/api/admin/shift-presets")
+def get_shift_presets(admin: auth.CurrentUser = Depends(auth.require_admin)) -> dict:
+    return {"presets": contacts.get_shift_presets(admin.clinic_id)}
+
+
+@app.put("/api/admin/shift-presets")
+def put_shift_presets(req: ShiftPresetsRequest, admin: auth.CurrentUser = Depends(auth.require_admin)) -> dict:
+    presets: dict[str, list[dict]] = {}
+    for slot, items in req.presets.items():
+        if len(items) > 12:
+            raise HTTPException(status_code=400, detail=f"{slot}最多 12 個常用班別")
+        seen, rows = set(), []
+        for p in sorted(items, key=lambda p: (p.start, p.end)):
+            if p.end <= p.start:
+                raise HTTPException(status_code=400, detail=f"{slot} {p.start}–{p.end}：結束時間要晚於開始時間")
+            if (p.start, p.end) in seen:
+                continue
+            seen.add((p.start, p.end))
+            rows.append({"start": p.start, "end": p.end, "name": p.name.strip()})
+        presets[slot] = rows
+    try:
+        return {"presets": contacts.set_shift_presets(presets, admin.clinic_id)}
+    except Exception:
+        logger.exception("set_shift_presets failed")
+        raise HTTPException(status_code=500, detail="常用班別儲存失敗")
 
 
 @app.post("/api/admin/shifts/copy-week")

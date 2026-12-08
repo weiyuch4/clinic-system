@@ -3400,6 +3400,23 @@ def update_clinic_settings(updates: dict, clinic_id: int = 1) -> dict:
     return merged
 
 
+SHIFT_SLOTS = ("早診", "午診", "晚診")
+
+
+def get_shift_presets(clinic_id: int = 1) -> dict[str, list[dict]]:
+    """The clinic's 常用班別 ({slot: [{start, end, name}]}), kept in clinic_config.settings.
+    A preset only fills a shift's start/end, so nothing downstream (payroll) reads this."""
+    stored = get_clinic_settings(clinic_id).get("shift_presets") or {}
+    return {slot: list(stored.get(slot) or []) for slot in SHIFT_SLOTS}
+
+
+def set_shift_presets(presets: dict[str, list[dict]], clinic_id: int = 1) -> dict[str, list[dict]]:
+    """Replace the presets of the slots given; slots left out keep theirs."""
+    merged = {**get_shift_presets(clinic_id), **presets}
+    update_clinic_settings({"shift_presets": merged}, clinic_id)
+    return merged
+
+
 def get_candidate_phone_map(clinic_id: int = 1) -> dict[str, tuple[str, str]]:
     """Return {chart_number: (phone, mobile)} from synced_candidates for phone enrichment."""
     with _conn() as conn:
