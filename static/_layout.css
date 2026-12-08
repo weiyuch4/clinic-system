@@ -862,7 +862,7 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
    phone doesn't leave a button stuck in its hover color. */
 :where(.bp,.pb,.btn-sm,.add-btn,.wn-btn,.wn-today,.pk-trigger,.print-btn,.month-nav-btn,
   .pr-more-btn,.go-btn,.ib,.chip,.reason-chip,.mp-btn,.seg-btn,.view-toggle button,
-  .inv-tabs button,.nurse-opt,.wz-opt,.ph-help,.lg-approx,.book-link,.demo-link,.demo-x):active:not(:disabled){transform:scale(.97)}
+  .inv-tabs button,.nurse-opt,.wz-opt,.ph-help,.lg-approx,.book-link,.demo-link,.demo-x,.stp-preset):active:not(:disabled){transform:scale(.97)}
 
 /* ── reduced motion ───────────────────────────────────────────────────────
    Keep fades (they help orientation); drop movement: slides, scale-ins, sheet
@@ -876,6 +876,6 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
   .pk-drop,.filter-panel{animation:none!important}
   :where(.bp,.pb,.btn-sm,.add-btn,.wn-btn,.wn-today,.pk-trigger,.print-btn,.month-nav-btn,
     .pr-more-btn,.go-btn,.ib,.chip,.reason-chip,.mp-btn,.seg-btn,.view-toggle button,
-    .inv-tabs button,.nurse-opt,.wz-opt,.act-btn,.stp-b,.notes-fab,.ph-help,.lg-approx,.book-link,.demo-link,.demo-x):active{transform:none!important}
+    .inv-tabs button,.nurse-opt,.wz-opt,.act-btn,.stp-b,.notes-fab,.ph-help,.lg-approx,.book-link,.demo-link,.demo-x,.stp-preset):active{transform:none!important}
   html{scroll-behavior:auto!important}
 }
