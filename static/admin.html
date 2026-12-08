@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="診所追蹤">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>管理員後台</title>
-<link rel="stylesheet" href="/static/_layout.css?v=105">
+<link rel="stylesheet" href="/static/_layout.css?v=106">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0 }
 
@@ -65,6 +65,7 @@
   padding: 2px;
   box-shadow: var(--shadow-s);
 }
+.mp-btn svg { width: 15px; height: 15px; }
 .mp-btn {
   background: none;
   border: none;
@@ -281,7 +282,7 @@ tbody tr:last-child td { border-bottom: none; }
 #act-body td.wrap { white-space: normal; min-width: 160px; }
 #act-body tr.act-undo td { color: var(--text-3); }
 .act-chart { color: var(--text-3); font-size: 12px; margin-left: 6px; }
-.ns-pick { width: 16px; height: 16px; margin: 0 10px 0 0; accent-color: var(--blue); cursor: pointer; flex-shrink: 0; }
+.ns-pick { margin-right: 10px; }
 .ns-cell { display: inline-flex; align-items: center; }
 .act-hint { font-size: 12px; color: var(--text-3); padding: 10px 24px 0; }
 
@@ -680,17 +681,8 @@ tbody tr:last-child td { border-bottom: none; }
   align-items: center;
   gap: 5px;
 }
-.bc-dates input[type=date] {
-  flex: 1; min-width: 0;
-  border: 1px solid var(--border-mid);
-  border-radius: var(--radius-s);
-  padding: 6px 8px;
-  font-size: 12.5px;
-  background: var(--surface);
-  color: var(--text-1);
-  font-family: var(--font);
-}
-.bc-dates input[type=date]:focus { outline: none; border-color: var(--blue); }
+.bc-dates .pk-trigger { flex: 1; min-width: 0; padding: 0 8px; }
+.bc-schedule { align-items: center; gap: 8px; }
 .bc-dates-sep { font-size: 12px; color: var(--text-3); flex-shrink: 0; }
 .bc-days {
   margin-top: 6px;
@@ -1188,18 +1180,6 @@ tbody tr:last-child td { border-bottom: none; }
   padding: 10px 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
 }
 @media(hover:hover){.sal-ot-entry:hover{ border-color: var(--border-mid); }}
-.sal-date-input {
-  border: 1px solid var(--border-mid); border-radius: var(--radius-s);
-  height: var(--ctl-h); padding: 0 8px; font: 600 13px/1 var(--font); background: var(--surface);
-  color: var(--text-1); min-width: 130px;
-}
-.sal-date-input:focus { outline: none; border-color: var(--blue); }
-.sal-time-inp {
-  border: 1px solid var(--border-mid); border-radius: var(--radius-s);
-  height: var(--ctl-h); padding: 0 8px; font: 600 13px/1 var(--font); font-variant-numeric: tabular-nums;
-  background: var(--surface); color: var(--text-1); width: 100px;
-}
-.sal-time-inp:focus { outline: none; border-color: var(--blue); }
 .sal-time-sep { color: var(--text-3); font-size: 13px; padding: 0 2px; }
 .sal-batch-panel { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-s); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; margin-bottom: 8px; }
 .sal-batch-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
@@ -1223,45 +1203,7 @@ tbody tr:last-child td { border-bottom: none; }
 :root[data-theme=dark] .sal-ot-tag.saturday { background: rgba(37,99,235,.16); color: #93C5FD; }
 :root[data-theme=dark] .sal-ot-tag.sunday   { background: rgba(124,58,237,.18); color: #C4B5FD; }
 :root[data-theme=dark] .sal-ot-tag.weekday  { background: rgba(5,150,105,.16); color: #6EE7B7; }
-/* ── salary row custom pickers ────────────────────────────── */
-.sal-pick-trigger {
-  display:inline-flex; align-items:center; gap:6px;
-  border:1.5px solid var(--border); border-radius:7px;
-  background:var(--card); color:var(--text);
-  font:600 13px/1 var(--font); height:var(--ctl-h); padding:0 10px;
-  cursor:pointer; text-align:left; white-space:nowrap;
-  transition:border-color .12s, box-shadow .12s; user-select:none;
-}
-@media(hover:hover){.sal-pick-trigger:hover{ border-color:var(--blue); }}
-.sal-pick-trigger.open  { border-color:var(--blue); box-shadow:0 0 0 3px rgba(37,99,235,.12); }
-.sal-pick-trigger svg   { width:13px; height:13px; color:var(--muted); flex-shrink:0; }
-.sal-pk-drop {
-  position:fixed; z-index:700;
-  background:var(--card); border:1px solid var(--border); border-radius:12px;
-  box-shadow:0 8px 28px rgba(0,0,0,.14), 0 2px 6px rgba(0,0,0,.07);
-  overflow:hidden; animation:spk-in .12s ease;
-}
-@keyframes spk-in { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:none} }
-.sal-cal-in  { padding:14px; width:248px; }
-.sal-tp-in   { display:flex; width:160px; height:190px; }
-.scal-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
-.scal-nav  { width:26px; height:26px; border:none; border-radius:6px; background:var(--bg);
-  color:var(--sub); cursor:pointer; font-size:14px;
-  display:flex; align-items:center; justify-content:center; transition:background .1s, color .1s; }
-@media(hover:hover){.scal-nav:hover{ background:var(--g0); color:var(--text); }}
-.scal-mlbl { font-size:13.5px; font-weight:600; color:var(--text); }
-.scal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:1px; }
-.scal-dow  { font-size:10px; font-weight:600; text-align:center; color:var(--muted); padding:0 0 8px; letter-spacing:.04em; }
-.scal-day  { height:30px; border:none; border-radius:6px; background:transparent;
-  font-size:12.5px; color:var(--text); cursor:pointer;
-  display:flex; align-items:center; justify-content:center;
-  transition:background .1s; font-variant-numeric:tabular-nums; }
-@media(hover:hover){.scal-day:hover:not(:disabled){ background:var(--g0); }}
-.scal-day.sc-today { font-weight:600; color:#2563EB; }
-.scal-day.sc-sel   { background:#2563EB; color:#fff; font-weight:600; }
-@media(hover:hover){.scal-day.sc-sel:hover{ background:#1D4ED8; }}
-.scal-day.sc-other { color:var(--muted); }
-.scal-day:disabled { opacity:.25; cursor:default; }
+/* schedule time menu columns */
 .stp-col  { flex:1; overflow-y:auto; scroll-behavior:smooth;
   scrollbar-width:thin; scrollbar-color:var(--border) transparent; padding:4px; }
 .stp-col::-webkit-scrollbar { width:4px; }
@@ -1313,7 +1255,6 @@ tbody tr:last-child td { border-bottom: none; }
 .sal-num { height: var(--ctl-h); width: 52px; border: 1.5px solid var(--border); border-radius: 7px; padding: 0 8px; font-size: 13px; background: var(--card); color: var(--text); text-align: center; }
 .sal-num-w { width: 92px; text-align: right; }
 .sal-part-ot-chk { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-2); white-space: nowrap; cursor: pointer; }
-.sal-part-ot-chk input { cursor: pointer; width: 14px; height: 14px; }
 .sal-part-rate-note { font-size: 12px; color: var(--text-3); padding: 0 0 10px; display: none; }
 #sal-nurse-pane.mode-part .sal-part-rate-note { display: block; }
 #sal-nurse-pane:not(.mode-part) .sal-part-only { display: none !important; }
@@ -1326,7 +1267,6 @@ tbody tr:last-child td { border-bottom: none; }
 .sal-who .seg-btn { min-width: 84px; }
 .sal-print-all { display: inline-flex; align-items: center; gap: 10px; }
 .sal-chk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-2); cursor: pointer; white-space: nowrap; }
-.sal-chk input { width: 15px; height: 15px; margin: 0; cursor: pointer; accent-color: var(--blue); }
 .sal-hint { font-size: 12px; color: var(--text-3); }
 .sal-strong { font-size: 13px; font-weight: 600; color: var(--text-1); font-variant-numeric: tabular-nums; }
 .sal-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
@@ -1361,7 +1301,7 @@ tbody tr:last-child td { border-bottom: none; }
 .sal-slip .sal-label { font-size: 13px; }
 .sal-slip .sal-amount { font-size: 13.5px; font-weight: 500; }
 .sal-slip-period .sal-field-row { flex-wrap: nowrap; }
-.sal-slip-period .sal-pick-trigger { flex: 1; min-width: 0; }
+.sal-slip-period .pk-trigger { flex: 1; min-width: 0; }
 .sal-slip-none { font-size: 13px; color: var(--text-3); padding: 6px 0; }
 .sal-slip-ded:has(> .sal-row:not([style*="none"])) .sal-slip-none { display: none; }
 #sal-nurse-pane.mode-part .sal-slip-ded:not(:has(> .sal-row:not(.sal-full-only):not([style*="none"]))) .sal-slip-none { display: block; }
@@ -1426,7 +1366,7 @@ tbody tr:last-child td { border-bottom: none; }
 
   /* Every control grows to the 44px touch target; pickers and segmented controls follow via --ctl-h */
   :root { --ctl-h: 44px; }
-  .mp-btn { font-size: 18px; }
+  .mp-btn svg { width: 18px; height: 18px; }
   .month-display, .week-display { font-size: 14px; min-width: 100px; }
 
   /* ── Mobile nav wrapper (header bar + tab strip) ─────────────────────── */
@@ -1726,7 +1666,7 @@ tbody tr:last-child td { border-bottom: none; }
 .modal-overlay.closing > * { animation:modal-out .14s ease-out forwards; }
 /* Reduced motion: keep the backdrop fades, drop the slide/scale of sections, modals and popovers */
 @media (prefers-reduced-motion: reduce) {
-  .section.active, .modal-overlay.show > *, .modal-overlay.closing > *, .sal-pk-drop { animation: none !important; }
+  .section.active, .modal-overlay.show > *, .modal-overlay.closing > * { animation: none !important; }
 }
 
 /* ── LINE 管理 section ── */
@@ -1787,7 +1727,6 @@ tbody tr:last-child td { border-bottom: none; }
 .ln-field-input:focus{border-color:var(--blue,#2563EB)}
 textarea.ln-field-input{resize:none;min-height:140px;line-height:1.6}
 input.ln-field-input,select.ln-field-input{height:var(--ctl-h);padding-top:0;padding-bottom:0}
-select.ln-field-input{-webkit-appearance:none;appearance:none;padding-right:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2.5' stroke-linecap='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;cursor:pointer}
 .ln-toggle{display:inline-flex;align-items:center;cursor:pointer;flex-shrink:0}
 /* LINE setup wizard — one question per screen */
 .wz{padding:20px 24px 22px}
@@ -1827,10 +1766,6 @@ select.ln-field-input{-webkit-appearance:none;appearance:none;padding-right:30px
 .ln-toggle input:checked+.ln-toggle-track::after{transform:translateX(16px)}
 .br-item{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:6px;cursor:pointer;font-size:13px;color:var(--text-1);user-select:none;transition:background .1s}
 @media(hover:hover){.br-item:hover{background:var(--g0,rgba(0,0,0,.04))}}
-.br-check{-webkit-appearance:none;appearance:none;width:16px;height:16px;min-width:16px;border:1.5px solid var(--border-mid,#CBD5E1);border-radius:4px;background:var(--surface);cursor:pointer;transition:background .12s,border-color .12s;position:relative;flex-shrink:0}
-@media(hover:hover){.br-check:hover{border-color:var(--blue,#2563EB)}}
-.br-check:checked{background:var(--blue,#2563EB);border-color:var(--blue,#2563EB)}
-.br-check:checked::after{content:'';position:absolute;top:1px;left:5px;width:4px;height:8px;border:2px solid #fff;border-top:none;border-left:none;transform:rotate(45deg)}
 
 /* ── Variable aliases for embedded LINE feature pages ── */
 :root{--t1:var(--text-1);--t2:var(--text-2);--t3:var(--text-3);--bm:var(--border-mid);--r-s:var(--radius-s);--blue-bd:#BFDBFE}
@@ -1841,7 +1776,7 @@ select.ln-field-input{-webkit-appearance:none;appearance:none;padding-right:30px
 .lfi:focus{border-color:var(--blue)}
 textarea.lfi{resize:none;line-height:1.6}
 input.lfi{height:var(--ctl-h);padding-top:0;padding-bottom:0}
-select.lfi{-webkit-appearance:none;appearance:none;padding-right:30px;height:var(--ctl-h);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2.5' stroke-linecap='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;cursor:pointer}
+select.lfi{height:var(--ctl-h)}
 .field{margin-bottom:14px}
 .field-label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:5px;letter-spacing:.02em}
 .field-hint{font-size:11.5px;color:var(--text-3);margin-top:4px}
@@ -1929,7 +1864,7 @@ select.lfi{-webkit-appearance:none;appearance:none;padding-right:30px;height:var
 .send-panel{border:1px solid var(--border);border-radius:var(--radius-s);padding:16px;background:var(--bg);margin-bottom:16px}
 .send-panel-title{font-size:12px;font-weight:500;color:var(--text-2);margin-bottom:10px}
 </style>
-<script src="/static/_layout.js?v=105"></script>
+<script src="/static/_layout.js?v=106"></script>
 <script src="/static/admin-auth.js?v=5"></script>
 </head>
 <body>
@@ -2225,9 +2160,9 @@ select.lfi{-webkit-appearance:none;appearance:none;padding-right:30px;height:var
   <div id="sal-nurse-pane">
     <div class="sal-toolbar">
       <div class="month-picker" style="flex-shrink:0">
-        <button class="mp-btn" onclick="stepSalMonth(-1)">&#8592;</button>
+        <button class="mp-btn" onclick="stepSalMonth(-1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 6 9 12 15 18"/></svg></button>
         <span class="month-display" id="sal-month-display" style="min-width:112px;text-align:center">—</span>
-        <button class="mp-btn" onclick="stepSalMonth(1)">&#8594;</button>
+        <button class="mp-btn" onclick="stepSalMonth(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button>
       </div>
       <select id="sal-nurse" class="sal-select">
         <option value="">選擇護理師</option>
@@ -2277,9 +2212,9 @@ select.lfi{-webkit-appearance:none;appearance:none;padding-right:30px;height:var
               <span id="sal-import-nurse" class="sal-strong">—</span>
               <span class="sal-batch-lbl">月份</span>
               <div class="month-picker" style="box-shadow:none;border-color:var(--border)">
-                <button class="mp-btn" onclick="stepImportMonth(-1)">&#8592;</button>
+                <button class="mp-btn" onclick="stepImportMonth(-1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 6 9 12 15 18"/></svg></button>
                 <span id="sal-import-month" class="month-display" style="min-width:90px">—</span>
-                <button class="mp-btn" onclick="stepImportMonth(1)">&#8594;</button>
+                <button class="mp-btn" onclick="stepImportMonth(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button>
               </div>
               <button class="btn-sm" onclick="fetchImportLogs()">載入記錄</button>
             </div>
@@ -2294,17 +2229,17 @@ select.lfi{-webkit-appearance:none;appearance:none;padding-right:30px;height:var
               <div class="sal-batch-field">
                 <span class="sal-batch-lbl">日期範圍</span>
                 <div class="sal-field-row">
-                  <input type="date" id="bi-batch-from" class="sal-date-input">
+                  <input type="date" id="bi-batch-from" required>
                   <span class="sal-time-sep">~</span>
-                  <input type="date" id="bi-batch-to" class="sal-date-input">
+                  <input type="date" id="bi-batch-to" required>
                 </div>
               </div>
               <div class="sal-batch-field">
                 <span class="sal-batch-lbl">時間</span>
                 <div class="sal-field-row">
-                  <input type="time" id="bi-batch-start" class="sal-time-inp" value="18:00">
+                  <input type="time" id="bi-batch-start" required value="18:00">
                   <span class="sal-time-sep">—</span>
-                  <input type="time" id="bi-batch-end" class="sal-time-inp" value="20:00">
+                  <input type="time" id="bi-batch-end" required value="20:00">
                 </div>
               </div>
             </div>
@@ -2402,9 +2337,9 @@ select.lfi{-webkit-appearance:none;appearance:none;padding-right:30px;height:var
                 <div class="bi-row">
                   <span class="bi-label">計算期間</span>
                   <div class="sal-field-row">
-                    <input type="date" id="bi-start" class="sal-date-input" style="width:136px" oninput="recalcBonusInline()">
+                    <input type="date" id="bi-start" style="width:136px" oninput="recalcBonusInline()">
                     <span class="sal-time-sep">至</span>
-                    <input type="date" id="bi-end" class="sal-date-input" style="width:136px" oninput="recalcBonusInline()">
+                    <input type="date" id="bi-end" style="width:136px" oninput="recalcBonusInline()">
                     <span id="bi-days" class="sal-hint"></span>
                   </div>
                 </div>
@@ -2624,9 +2559,9 @@ select.lfi{-webkit-appearance:none;appearance:none;padding-right:30px;height:var
   <div id="sal-pharm-pane" style="display:none">
     <div class="sal-toolbar">
       <div class="month-picker" style="flex-shrink:0">
-        <button class="mp-btn" onclick="stepPhSalMonth(-1)">&#8592;</button>
+        <button class="mp-btn" onclick="stepPhSalMonth(-1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 6 9 12 15 18"/></svg></button>
         <span class="month-display" id="ph-sal-month-display" style="min-width:112px;text-align:center">—</span>
-        <button class="mp-btn" onclick="stepPhSalMonth(1)">&#8594;</button>
+        <button class="mp-btn" onclick="stepPhSalMonth(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button>
       </div>
       <select id="ph-sal-person" class="sal-select">
         <option value="">選擇藥師</option>
@@ -2713,17 +2648,17 @@ select.lfi{-webkit-appearance:none;appearance:none;padding-right:30px;height:var
               <div class="sal-batch-field">
                 <span class="sal-batch-lbl">日期範圍</span>
                 <div class="sal-field-row">
-                  <input type="date" id="ph-bi-batch-from" class="sal-date-input">
+                  <input type="date" id="ph-bi-batch-from" required>
                   <span class="sal-time-sep">~</span>
-                  <input type="date" id="ph-bi-batch-to" class="sal-date-input">
+                  <input type="date" id="ph-bi-batch-to" required>
                 </div>
               </div>
               <div class="sal-batch-field">
                 <span class="sal-batch-lbl">時間</span>
                 <div class="sal-field-row">
-                  <input type="time" id="ph-bi-batch-start" class="sal-time-inp" value="18:00">
+                  <input type="time" id="ph-bi-batch-start" required value="18:00">
                   <span class="sal-time-sep">—</span>
-                  <input type="time" id="ph-bi-batch-end" class="sal-time-inp" value="20:00">
+                  <input type="time" id="ph-bi-batch-end" required value="20:00">
                 </div>
               </div>
             </div>
@@ -2840,15 +2775,9 @@ select.lfi{-webkit-appearance:none;appearance:none;padding-right:30px;height:var
         <div class="sal-slip-period">
           <span class="sal-hint">薪資條期間（選填）</span>
           <div class="sal-field-row">
-            <button class="sal-pick-trigger" id="ph-slip-start-btn" onclick="phSlipOpen('start',this)">
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="11" rx="1.5"/><path d="M2 7h12M5 2v2M11 2v2"/></svg>
-              <span class="spk-val" id="ph-slip-start-val">開始日期</span>
-            </button>
+            <input type="date" id="ph-slip-start" data-placeholder="開始日期" oninput="phSlipShowClear()">
             <span class="sal-time-sep">—</span>
-            <button class="sal-pick-trigger" id="ph-slip-end-btn" onclick="phSlipOpen('end',this)">
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="11" rx="1.5"/><path d="M2 7h12M5 2v2M11 2v2"/></svg>
-              <span class="spk-val" id="ph-slip-end-val">結束日期</span>
-            </button>
+            <input type="date" id="ph-slip-end" data-placeholder="結束日期" oninput="phSlipShowClear()">
             <button id="ph-slip-clear" class="sal-text-btn" style="display:none" onclick="phSlipClearDates()">清除</button>
           </div>
         </div>
@@ -3050,7 +2979,7 @@ select.lfi{-webkit-appearance:none;appearance:none;padding-right:30px;height:var
             護理師完成清單後即可清除此設定，恢復顯示所有病患。
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-            <input type="date" id="cs-cutover-input" style="padding:0 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:var(--surface);color:var(--text-1);min-width:160px">
+            <input type="date" id="cs-cutover-input" style="min-width:160px">
             <button class="btn-sm" id="cs-cutover-save" onclick="saveCutoverDate()">儲存</button>
             <button class="btn-sm" id="cs-cutover-clear" onclick="clearCutoverDate()" style="color:var(--danger,#c00);border-color:var(--danger,#c00)">清除（恢復全部顯示）</button>
           </div>
@@ -3315,7 +3244,10 @@ select.lfi{-webkit-appearance:none;appearance:none;padding-right:30px;height:var
               <button class="seg-btn active" id="mode-now" onclick="setSendMode('now')">立即發送</button>
               <button class="seg-btn" id="mode-later" onclick="setSendMode('later')">排程發送</button>
             </div>
-            <input id="bc-schedule" class="lfi" type="datetime-local" style="display:none;width:auto;min-width:200px;height:36px;padding:6px 10px">
+            <span id="bc-schedule" class="bc-schedule" style="display:none">
+              <input type="date" id="bc-schedule-date" required>
+              <input type="time" id="bc-schedule-time" required>
+            </span>
           </div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
@@ -6392,170 +6324,34 @@ function satLimit(date) {
 }
 
 // ── Salary row custom pickers ─────────────────────────────────────────────
-const _SPK_CAL = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="11" rx="1.5"/><path d="M2 7h12M5 2v2M11 2v2"/></svg>';
-const _SPK_CLK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg>';
-const _SPK_MONS = ['','1','2','3','4','5','6','7','8','9','10','11','12'];
-let _salPkOpen  = null;   // {section:'ot'|'pharm-ot', idx, field:'date'|'start'|'end', trigger}
-
 function _salRows(section) {
   if (section === 'pharm-ot')  return _phSalOtRows;
   if (section === 'pharm-reg') return _phRegRows;
   if (section in _absRows)     return _absRows[section];
   return _salOtRows;
 }
-let _salDpNavY  = 0, _salDpNavM = 0;
 
-function spkPad2(n) { return String(n).padStart(2, '0'); }
-
-function salDpRender() {
-  const wrap = document.getElementById('sal-cal-in');
-  if (!wrap || !_salPkOpen) return;
-  const rows = _salRows(_salPkOpen.section);
-  const selVal = rows[_salPkOpen.idx].date || '';
-  const [selY, selM, selD] = selVal ? selVal.split('-').map(Number) : [0,0,0];
-  const today = new Date();
-  const [tY, tM, tD] = [today.getFullYear(), today.getMonth()+1, today.getDate()];
-  const daysInMon = new Date(_salDpNavY, _salDpNavM, 0).getDate();
-  const firstDow  = new Date(_salDpNavY, _salDpNavM-1, 1).getDay();
-  const label     = _salDpNavY + ' 年 ' + _SPK_MONS[_salDpNavM] + ' 月';
-  let cells = '';
-  for (let b = 0; b < firstDow; b++) cells += '<button class="scal-day sc-other" disabled></button>';
-  for (let d = 1; d <= daysInMon; d++) {
-    const isSel = (selY===_salDpNavY && selM===_salDpNavM && selD===d);
-    const isTod = (tY===_salDpNavY && tM===_salDpNavM && tD===d);
-    let cls = 'scal-day';
-    if (isSel) cls += ' sc-sel'; else if (isTod) cls += ' sc-today';
-    cells += '<button class="' + cls + '" onclick="salDpSelect(' + d + ')">' + d + '</button>';
-  }
-  wrap.innerHTML =
-    '<div class="scal-head">' +
-      '<button class="scal-nav" onclick="salDpNav(-1)">&#8249;</button>' +
-      '<span class="scal-mlbl">' + label + '</span>' +
-      '<button class="scal-nav" onclick="salDpNav(1)">&#8250;</button>' +
-    '</div>' +
-    '<div class="scal-grid">' +
-      ['日','一','二','三','四','五','六'].map(d => '<div class="scal-dow">' + d + '</div>').join('') +
-      cells +
-    '</div>';
+// A row's date / start / end button; the shared picker writes straight into the row.
+function salPickTrigger(section, i, field, value, placeholder) {
+  return Layout.pickerTrigger(field === 'date' ? 'date' : 'time', value, placeholder,
+    ` onclick="salOpenPicker('${section}',${i},'${field}',this)"`);
 }
-
-function salTpRender() {
-  const wrap = document.getElementById('sal-tp-in');
-  if (!wrap || !_salPkOpen) return;
-  const rows = _salRows(_salPkOpen.section);
-  const timeVal = rows[_salPkOpen.idx][_salPkOpen.field] || '00:00';
-  const isPharm = _salPkOpen && (_salPkOpen.section === 'pharm-ot' || _salPkOpen.section === 'pharm-reg');
-  const selH = parseInt(timeVal.slice(0,2));
-  const rawM = parseInt(timeVal.slice(3,5));
-  const selM = isPharm ? rawM : (Math.round(rawM / 5) * 5 % 60);
-  const mStep = isPharm ? 1 : 5;
-  let hc = '', mc = '';
-  for (let h = 0; h < 24; h++) {
-    const cls = h === selH ? 'stp-opt st-sel' : 'stp-opt';
-    hc += '<div class="' + cls + '" onclick="salTpSelH(' + h + ')">' + spkPad2(h) + '</div>';
-  }
-  for (let m = 0; m < 60; m += mStep) {
-    const cls = m === selM ? 'stp-opt st-sel' : 'stp-opt';
-    mc += '<div class="' + cls + '" onclick="salTpSelM(' + m + ')">' + spkPad2(m) + '</div>';
-  }
-  wrap.innerHTML =
-    '<div class="stp-col" id="stp-hcol">' + hc + '</div>' +
-    '<div class="stp-sep">:</div>' +
-    '<div class="stp-col" id="stp-mcol">' + mc + '</div>';
-  requestAnimationFrame(function() {
-    const hSel = wrap.querySelector('.st-sel');
-    if (hSel) hSel.scrollIntoView({ block:'center' });
-    const mSels = wrap.querySelectorAll('.st-sel');
-    if (mSels[1]) mSels[1].scrollIntoView({ block:'center' });
-  });
-}
-
-window.salDpNav = function(dir) {
-  _salDpNavM += dir;
-  if (_salDpNavM > 12) { _salDpNavM = 1; _salDpNavY++; }
-  if (_salDpNavM < 1)  { _salDpNavM = 12; _salDpNavY--; }
-  salDpRender();
-};
-
-window.salDpSelect = function(day) {
-  if (!_salPkOpen) return;
-  const section = _salPkOpen.section;
-  const val = _salDpNavY + '-' + spkPad2(_salDpNavM) + '-' + spkPad2(day);
-  const row = _salRows(section)[_salPkOpen.idx];
-  row.date = val;
-  const spn = _salPkOpen.trigger.querySelector('.spk-val');
-  if (spn) spn.textContent = val;
-  salClosePicker();
-  if (section in _absRows) { fillAbsFromSchedule(section, row); return; }
-  if (section.startsWith('pharm')) recalcPhSalary(); else recalcSalary();
-};
-
-window.salTpSelH = function(h) {
-  if (!_salPkOpen) return;
-  const rows = _salRows(_salPkOpen.section);
-  const old = rows[_salPkOpen.idx][_salPkOpen.field] || '00:00';
-  rows[_salPkOpen.idx][_salPkOpen.field] = spkPad2(h) + ':' + old.slice(3);
-  const spn = _salPkOpen.trigger.querySelector('.spk-val');
-  if (spn) spn.textContent = rows[_salPkOpen.idx][_salPkOpen.field];
-  salTpRender();
-  if (_salPkOpen.section.startsWith('pharm')) recalcPhSalary(); else recalcSalary();
-};
-
-window.salTpSelM = function(m) {
-  if (!_salPkOpen) return;
-  const section = _salPkOpen.section;
-  const rows = _salRows(section);
-  const old = rows[_salPkOpen.idx][_salPkOpen.field] || '00:00';
-  rows[_salPkOpen.idx][_salPkOpen.field] = old.slice(0,3) + spkPad2(m);
-  const spn = _salPkOpen.trigger.querySelector('.spk-val');
-  if (spn) spn.textContent = rows[_salPkOpen.idx][_salPkOpen.field];
-  salClosePicker();
-  if (section.startsWith('pharm')) recalcPhSalary(); else recalcSalary();
-};
 
 function salOpenPicker(section, idx, field, triggerEl) {
-  salClosePicker();
-  _salPkOpen = { section, idx, field, trigger: triggerEl };
-  const rect = triggerEl.getBoundingClientRect();
-  const top  = rect.bottom + 6;
-  let   left = rect.left;
-  if (field === 'date') {
-    const rows = _salRows(section);
-    const v = rows[idx].date;
-    if (v) { _salDpNavY = parseInt(v.slice(0,4)); _salDpNavM = parseInt(v.slice(5,7)); }
-    else if (section in _absRows) { [_salDpNavY, _salDpNavM] = ABS_TABS[section].month(); }
-    else   { const n = new Date(); _salDpNavY = n.getFullYear(); _salDpNavM = n.getMonth()+1; }
-    salDpRender();
-    if (left + 248 > window.innerWidth - 8) left = window.innerWidth - 256;
-    const dp = document.getElementById('sal-dp-drop');
-    dp.style.top = top + 'px'; dp.style.left = left + 'px'; dp.style.display = '';
-  } else {
-    salTpRender();
-    if (left + 160 > window.innerWidth - 8) left = window.innerWidth - 168;
-    const tp = document.getElementById('sal-tp-drop');
-    tp.style.top = top + 'px'; tp.style.left = left + 'px'; tp.style.display = '';
-  }
-  triggerEl.classList.add('open');
+  const row = _salRows(section)[idx];
+  Layout.openPicker(triggerEl, {
+    type: field === 'date' ? 'date' : 'time',
+    value: row[field] || '',
+    minuteStep: section === 'pharm-ot' || section === 'pharm-reg' ? 1 : 5,
+    month: section in _absRows ? ABS_TABS[section].month() : section.startsWith('pharm') ? [_phSalYear, _phSalMon] : [_salYear, _salMon],
+    onPick: v => {
+      row[field] = v;
+      Layout.setTriggerValue(triggerEl, v, '');
+      if (field === 'date' && section in _absRows) { fillAbsFromSchedule(section, row); return; }
+      if (section.startsWith('pharm')) recalcPhSalary(); else recalcSalary();
+    },
+  });
 }
-
-function salClosePicker() {
-  if (!_salPkOpen) return;
-  if (_salPkOpen.trigger) _salPkOpen.trigger.classList.remove('open');
-  const dp = document.getElementById('sal-dp-drop');
-  const tp = document.getElementById('sal-tp-drop');
-  if (dp) dp.style.display = 'none';
-  if (tp) tp.style.display = 'none';
-  _salPkOpen = null;
-}
-
-document.addEventListener('mousedown', function(e) {
-  if (!_salPkOpen) return;
-  const dp = document.getElementById('sal-dp-drop');
-  const tp = document.getElementById('sal-tp-drop');
-  if (_salPkOpen.trigger && _salPkOpen.trigger.contains(e.target)) return;
-  if ((dp && dp.contains(e.target)) || (tp && tp.contains(e.target))) return;
-  salClosePicker();
-}, true);
 
 // ── Extras (other bonuses/deductions) ──
 let _salExtras = [];  // [{name, amount}]  amount can be negative
@@ -7101,16 +6897,14 @@ async function fillAbsFromSchedule(section, row) {
 }
 
 function renderAbsRows(section) {
-  salClosePicker();
-  const trigger = (i, field, icon, val, empty) =>
-    `<button class="sal-pick-trigger" onclick="salOpenPicker('${section}',${i},'${field}',this)">${icon}<span class="spk-val">${val || empty}</span></button>`;
+  Layout.closePicker();
   $(ABS_TABS[section].ids + '-list').innerHTML = _absRows[section].map((r, i) => {
     const h = calcMinutes(r.start, r.end) / 60;
     return '<div class="sal-ot-entry">' +
-      trigger(i, 'date', _SPK_CAL, r.date, '選擇日期') +
-      trigger(i, 'start', _SPK_CLK, r.start, '開始') +
+      salPickTrigger(section, i, 'date', r.date, '選擇日期') +
+      salPickTrigger(section, i, 'start', r.start, '開始') +
       '<span class="sal-time-sep">—</span>' +
-      trigger(i, 'end', _SPK_CLK, r.end, '結束') +
+      salPickTrigger(section, i, 'end', r.end, '結束') +
       `<span style="color:var(--text-2);font-size:12.5px;font-variant-numeric:tabular-nums;flex:1">${[r.slot, h > 0 ? fmtH(h) + 'h' : ''].filter(Boolean).join(' · ')}</span>` +
       `<button class="sal-del" onclick="removeAbsRow('${section}',${i})">\u00d7</button>` +
     '</div>';
@@ -7223,11 +7017,11 @@ function renderPhOtRows() {
   const isPart = _phSalMode === 'part';
   list.innerHTML = _phSalOtRows.map((row, i) => {
     const info = getDayInfo(row.date);
-    const dv = row.date  || '選擇日期';
+    const dv = row.date;
     const sv = row.start || '18:00';
     const ev = row.end   || '20:00';
-    const datePart = `<button class="sal-pick-trigger" onclick="salOpenPicker('pharm-ot',${i},'date',this)">${_SPK_CAL}<span class="spk-val">${dv}</span></button>`;
-    const timePart = `<button class="sal-pick-trigger" onclick="salOpenPicker('pharm-ot',${i},'start',this)">${_SPK_CLK}<span class="spk-val">${sv}</span></button><span class="sal-time-sep">—</span><button class="sal-pick-trigger" onclick="salOpenPicker('pharm-ot',${i},'end',this)">${_SPK_CLK}<span class="spk-val">${ev}</span></button>`;
+    const datePart = salPickTrigger('pharm-ot', i, 'date', dv, '選擇日期');
+    const timePart = salPickTrigger('pharm-ot', i, 'start', sv) + '<span class="sal-time-sep">—</span>' + salPickTrigger('pharm-ot', i, 'end', ev);
     return `<div class="sal-ot-entry">
       ${datePart}${timePart}
       ${isPart ? `<label class="sal-part-ot-chk"><input type="checkbox" id="ph-sal-ot-isot-${i}"${row.isOt ? ' checked' : ''} onchange="_phSalOtRows[${i}].isOt=this.checked;recalcPhSalary()"> 加班</label>` : `<span class="sal-ot-tag" id="ph-sal-ot-tag-${i}"></span>`}
@@ -7250,8 +7044,8 @@ function renderPhRegRows() {
     const dv = row.date  || phSalMonthStr() + '-01';
     const sv = row.start || '09:00';
     const ev = row.end   || '18:00';
-    const datePart = `<button class="sal-pick-trigger" onclick="salOpenPicker('pharm-reg',${i},'date',this)">${_SPK_CAL}<span class="spk-val">${dv}</span></button>`;
-    const timePart = `<button class="sal-pick-trigger" onclick="salOpenPicker('pharm-reg',${i},'start',this)">${_SPK_CLK}<span class="spk-val">${sv}</span></button><span class="sal-time-sep">—</span><button class="sal-pick-trigger" onclick="salOpenPicker('pharm-reg',${i},'end',this)">${_SPK_CLK}<span class="spk-val">${ev}</span></button>`;
+    const datePart = salPickTrigger('pharm-reg', i, 'date', dv);
+    const timePart = salPickTrigger('pharm-reg', i, 'start', sv) + '<span class="sal-time-sep">—</span>' + salPickTrigger('pharm-reg', i, 'end', ev);
     return `<div class="sal-ot-entry">
       ${datePart}${timePart}
       <span style="color:var(--text-2);font-size:12.5px;font-variant-numeric:tabular-nums;flex:1" id="ph-reg-result-${i}"></span>
@@ -7441,100 +7235,15 @@ function recalcPhSalary() {
   }
 }
 
-// ── Pay-slip period date pickers ──────────────────────────────────────────
-let _phSlipStart = '', _phSlipEnd = '', _phSlipOpen = null, _phSlipTrigger = null;
-let _phSlipNavY = 0, _phSlipNavM = 0;
-
-function phSlipOpen(which, triggerEl) {
-  if (_phSlipOpen === which) { phSlipClose(); return; }
-  phSlipClose();
-  salClosePicker();
-  _phSlipOpen = which;
-  _phSlipTrigger = triggerEl;
-  const val = which === 'start' ? _phSlipStart : _phSlipEnd;
-  if (val) { _phSlipNavY = parseInt(val.slice(0,4)); _phSlipNavM = parseInt(val.slice(5,7)); }
-  else { const n = new Date(); _phSlipNavY = n.getFullYear(); _phSlipNavM = n.getMonth()+1; }
-  phSlipRender();
-  const rect = triggerEl.getBoundingClientRect();
-  let left = rect.left;
-  if (left + 248 > window.innerWidth - 8) left = window.innerWidth - 256;
-  const dp = document.getElementById('ph-slip-dp-drop');
-  dp.style.top = (rect.bottom + 6) + 'px'; dp.style.left = left + 'px'; dp.style.display = '';
-  triggerEl.classList.add('open');
+// ── Pay-slip period (optional) ──
+function phSlipShowClear() {
+  $('ph-slip-clear').style.display = $('ph-slip-start').value || $('ph-slip-end').value ? '' : 'none';
 }
-function phSlipClose() {
-  if (_phSlipTrigger) { _phSlipTrigger.classList.remove('open'); _phSlipTrigger = null; }
-  const dp = document.getElementById('ph-slip-dp-drop');
-  if (dp) dp.style.display = 'none';
-  _phSlipOpen = null;
-}
-function phSlipRender() {
-  const wrap = document.getElementById('ph-slip-cal-in');
-  if (!wrap || !_phSlipOpen) return;
-  const val = _phSlipOpen === 'start' ? _phSlipStart : _phSlipEnd;
-  const [selY, selM, selD] = val ? val.split('-').map(Number) : [0,0,0];
-  const today = new Date();
-  const [tY, tM, tD] = [today.getFullYear(), today.getMonth()+1, today.getDate()];
-  const daysInMon = new Date(_phSlipNavY, _phSlipNavM, 0).getDate();
-  const firstDow  = new Date(_phSlipNavY, _phSlipNavM-1, 1).getDay();
-  const label = _phSlipNavY + ' 年 ' + _SPK_MONS[_phSlipNavM] + ' 月';
-  let cells = '';
-  for (let b = 0; b < firstDow; b++) cells += '<button class="scal-day sc-other" disabled></button>';
-  for (let d = 1; d <= daysInMon; d++) {
-    const isSel = (selY===_phSlipNavY && selM===_phSlipNavM && selD===d);
-    const isTod = (tY===_phSlipNavY && tM===_phSlipNavM && tD===d);
-    let cls = 'scal-day';
-    if (isSel) cls += ' sc-sel'; else if (isTod) cls += ' sc-today';
-    cells += '<button class="' + cls + '" onclick="phSlipSel(' + d + ')">' + d + '</button>';
-  }
-  wrap.innerHTML =
-    '<div class="scal-head">' +
-      '<button class="scal-nav" onclick="phSlipNav(-1)">&#8249;</button>' +
-      '<span class="scal-mlbl">' + label + '</span>' +
-      '<button class="scal-nav" onclick="phSlipNav(1)">&#8250;</button>' +
-    '</div>' +
-    '<div class="scal-grid">' +
-      ['日','一','二','三','四','五','六'].map(d => '<div class="scal-dow">' + d + '</div>').join('') +
-      cells +
-    '</div>';
-}
-function phSlipNav(dir) {
-  _phSlipNavM += dir;
-  if (_phSlipNavM > 12) { _phSlipNavM = 1; _phSlipNavY++; }
-  if (_phSlipNavM < 1)  { _phSlipNavM = 12; _phSlipNavY--; }
-  phSlipRender();
-}
-window.phSlipSel = function(day) {
-  const val = _phSlipNavY + '-' + spkPad2(_phSlipNavM) + '-' + spkPad2(day);
-  if (_phSlipOpen === 'start') {
-    _phSlipStart = val;
-    const el = document.getElementById('ph-slip-start-val');
-    if (el) el.textContent = val;
-  } else {
-    _phSlipEnd = val;
-    const el = document.getElementById('ph-slip-end-val');
-    if (el) el.textContent = val;
-  }
-  phSlipClose();
-  const cb = document.getElementById('ph-slip-clear');
-  if (cb) cb.style.display = (_phSlipStart || _phSlipEnd) ? '' : 'none';
-};
 function phSlipClearDates() {
-  _phSlipStart = ''; _phSlipEnd = '';
-  const sv = document.getElementById('ph-slip-start-val');
-  const ev = document.getElementById('ph-slip-end-val');
-  if (sv) sv.textContent = '開始日期';
-  if (ev) ev.textContent = '結束日期';
-  const cb = document.getElementById('ph-slip-clear');
-  if (cb) cb.style.display = 'none';
+  $('ph-slip-start').value = '';
+  $('ph-slip-end').value = '';
+  phSlipShowClear();
 }
-document.addEventListener('mousedown', function(e) {
-  if (!_phSlipOpen) return;
-  const dp = document.getElementById('ph-slip-dp-drop');
-  if (_phSlipTrigger && _phSlipTrigger.contains(e.target)) return;
-  if (dp && dp.contains(e.target)) return;
-  phSlipClose();
-}, true);
 
 function printPhPaySlip() {
   const person = $('ph-sal-person').value;
@@ -7543,6 +7252,7 @@ function printPhPaySlip() {
 
   const isPart = _phSalMode === 'part';
   const monthLabel = `${_phSalYear} 年 ${ZH_MON[_phSalMon-1]} 月`;
+  const slipStart = $('ph-slip-start').value, slipEnd = $('ph-slip-end').value;
   const fmt = v => { const n = parseInt((v||'').replace(/,/g,'')); return n > 0 ? 'NT$ ' + n.toLocaleString('zh-TW') : '—'; };
 
   let rows = '';
@@ -7624,7 +7334,7 @@ function printPhPaySlip() {
 <div class="meta">
   <div class="meta-item"><span class="meta-lbl">藥師</span><span class="meta-val">${person}</span></div>
   <div class="meta-item"><span class="meta-lbl">月份</span><span class="meta-val">${monthLabel}</span></div>
-  ${(_phSlipStart || _phSlipEnd) ? `<div class="meta-item"><span class="meta-lbl">支付期間</span><span class="meta-val">${_phSlipStart || '—'} ～ ${_phSlipEnd || '—'}</span></div>` : ''}
+  ${(slipStart || slipEnd) ? `<div class="meta-item"><span class="meta-lbl">支付期間</span><span class="meta-val">${slipStart || '—'} ～ ${slipEnd || '—'}</span></div>` : ''}
 </div>
 <table>
   <tbody>${rows}</tbody>
@@ -7945,7 +7655,7 @@ function _currentPhSalaryPayload() {
                      reg_rows: _phRegRows,
                      abs_rows: isPart ? [] : _absRows['pharm-abs'],
                      abs: (!isPart && _phSalAbs.hours > 0) ? _phSalAbs : null,
-                     slip_start: _phSlipStart, slip_end: _phSlipEnd,
+                     slip_start: $('ph-slip-start').value, slip_end: $('ph-slip-end').value,
                      _role: 'pharm' };
                    if (isPart) {
                      let reg = 0, ot = 0;
@@ -8030,14 +7740,9 @@ async function loadPhSalRecord(id) {
     if ($('ph-sal-labor-ins'))  $('ph-sal-labor-ins').value  = parsed.labor_ins  || 0;
     if ($('ph-sal-health-ins')) $('ph-sal-health-ins').value = parsed.health_ins || 0;
     if ($('ph-sal-pension'))    $('ph-sal-pension').value    = parsed.pension    || 0;
-    _phSlipStart = parsed.slip_start || '';
-    _phSlipEnd   = parsed.slip_end   || '';
-    const ssv = document.getElementById('ph-slip-start-val');
-    const sev = document.getElementById('ph-slip-end-val');
-    if (ssv) ssv.textContent = _phSlipStart || '開始日期';
-    if (sev) sev.textContent = _phSlipEnd   || '結束日期';
-    const scb = document.getElementById('ph-slip-clear');
-    if (scb) scb.style.display = (_phSlipStart || _phSlipEnd) ? '' : 'none';
+    $('ph-slip-start').value = parsed.slip_start || '';
+    $('ph-slip-end').value   = parsed.slip_end   || '';
+    phSlipShowClear();
     _phRegRows = Array.isArray(parsed.reg_rows) ? parsed.reg_rows : [];
     $('ph-sal-abs-base').value = parsed.abs && parsed.abs.monthly < parsed.abs.legal ? parsed.abs.monthly : '';
     _absRows['pharm-abs'] = parsed.abs_rows || [];
@@ -8225,26 +7930,15 @@ function toggleBatchBonus() {
 }
 
 function renderOtRows() {
-  salClosePicker();
+  Layout.closePicker();
   const isPart = _salMode === 'part';
   $('sal-ot-list').innerHTML = _salOtRows.map((r, i) => {
-    const dv = r.date  || '選擇日期';
-    const sv = r.start || '18:00';
-    const ev = r.end   || '20:00';
-    const timeCells =
-        '<button class="sal-pick-trigger" onclick="salOpenPicker(\'ot\',' + i + ',\'start\',this)">' +
-          _SPK_CLK + '<span class="spk-val">' + sv + '</span>' +
-        '</button>' +
-        '<span class="sal-time-sep">—</span>' +
-        '<button class="sal-pick-trigger" onclick="salOpenPicker(\'ot\',' + i + ',\'end\',this)">' +
-          _SPK_CLK + '<span class="spk-val">' + ev + '</span>' +
-        '</button>';
     return (
       '<div class="sal-ot-entry">' +
-        '<button class="sal-pick-trigger" onclick="salOpenPicker(\'ot\',' + i + ',\'date\',this)">' +
-          _SPK_CAL + '<span class="spk-val">' + dv + '</span>' +
-        '</button>' +
-        timeCells +
+        salPickTrigger('ot', i, 'date', r.date, '選擇日期') +
+        salPickTrigger('ot', i, 'start', r.start || '18:00') +
+        '<span class="sal-time-sep">—</span>' +
+        salPickTrigger('ot', i, 'end', r.end || '20:00') +
         (isPart && !salAgreedH()
           ? '<label class="sal-part-ot-chk"><input type="checkbox" id="sal-ot-isot-' + i + '"' + (r.isOt ? ' checked' : '') +
             ' onchange="_salOtRows[' + i + '].isOt=this.checked;recalcSalary()"> 加班</label>'
@@ -9526,7 +9220,7 @@ function renderLabChapters() {
     }
     return `<div>
       <div class="lc-chapter-head" onclick="lcToggleChapter('${esc(prefix)}')">
-        <input type="checkbox" id="lc-ch-${esc(prefix)}" style="accent-color:var(--blue);width:16px;height:16px;cursor:pointer;flex-shrink:0"
+        <input type="checkbox" id="lc-ch-${esc(prefix)}"
           ${active ? 'checked' : ''} onclick="event.stopPropagation();lcCheckChapter('${esc(prefix)}',this.checked)">
         <span class="lc-ch-label">${esc(prefix)} · ${esc(ch.label)}</span>
         <span class="lc-ch-sub">${ch.codes.length} 項</span>
@@ -9854,12 +9548,12 @@ function setSendMode(mode) {
   _sendMode = mode;
   document.getElementById('mode-now').classList.toggle('active', mode==='now');
   document.getElementById('mode-later').classList.toggle('active', mode==='later');
-  const sch = document.getElementById('bc-schedule');
-  sch.style.display = mode==='later' ? 'inline-block' : 'none';
-  if (mode==='later' && !sch.value) {
+  $('bc-schedule').style.display = mode==='later' ? 'inline-flex' : 'none';
+  if (mode==='later' && !$('bc-schedule-date').value) {
     const d = new Date(Date.now()+3600000);
     d.setMinutes(Math.ceil(d.getMinutes()/5)*5,0,0);
-    sch.value = d.toISOString().slice(0,16);
+    $('bc-schedule-date').value = Layout.localDateStr(d);
+    $('bc-schedule-time').value = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
   }
   document.getElementById('submit-label').textContent = mode==='later' ? '排程發送' : '立即發送';
 }
@@ -9879,10 +9573,10 @@ async function submitBroadcast() {
   if (!content) { Layout.showToast('請填寫訊息內容'); return; }
   let scheduled_at = '';
   if (_sendMode==='later') {
-    const val = document.getElementById('bc-schedule').value;
-    if (!val) { Layout.showToast('請選擇發送時間'); return; }
-    scheduled_at = val.replace('T',' ')+':00';
-    if (new Date(val)<=new Date()) { Layout.showToast('排程時間必須晚於現在'); return; }
+    const date = $('bc-schedule-date').value, time = $('bc-schedule-time').value;
+    if (!date || !time) { Layout.showToast('請選擇發送時間'); return; }
+    scheduled_at = date+' '+time+':00';
+    if (new Date(date+'T'+time)<=new Date()) { Layout.showToast('排程時間必須晚於現在'); return; }
   }
   const btn = document.getElementById('submit-btn');
   btn.disabled = true; btn.innerHTML = (_sendMode==='later'?'排程中…':'發送中…');
@@ -9904,7 +9598,8 @@ async function cancelBroadcast(id) {
 function resetForm() {
   document.getElementById('bc-name').value = '';
   document.getElementById('bc-content').value = '';
-  document.getElementById('bc-schedule').value = '';
+  $('bc-schedule-date').value = '';
+  $('bc-schedule-time').value = '';
   updateCharCount(); setSendMode('now');
 }
 
@@ -10260,9 +9955,5 @@ async function loadFeedback() {
     </div>`).join('');
 }
 </script>
-<!-- salary picker dropdowns -->
-<div id="sal-dp-drop" class="sal-pk-drop" style="display:none"><div class="sal-cal-in" id="sal-cal-in"></div></div>
-<div id="sal-tp-drop" class="sal-pk-drop" style="display:none"><div class="sal-tp-in" id="sal-tp-in"></div></div>
-<div id="ph-slip-dp-drop" class="sal-pk-drop" style="display:none"><div class="sal-cal-in" id="ph-slip-cal-in"></div></div>
 </body>
 </html>

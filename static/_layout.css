@@ -380,6 +380,87 @@ input.modal-input,.modal-select{height:var(--ctl-h);padding-top:0;padding-bottom
    Any single-line field on a page gets the shared height unless its own class
    sets one. :where() keeps this at zero specificity so component rules win. */
 :where(.ct,.modal-box) :where(input:not([type=checkbox],[type=radio],[type=file],[type=range],[type=color],[type=hidden]),select){height:var(--ctl-h)}
+
+/* ── form controls: one look on every page (admin.html too) ───────────────
+   Checkboxes, selects, number fields and date/time pickers never show the
+   browser's own control. Colors follow --ctl-accent in both themes. */
+:root{--ctl-accent:#2563EB;--ctl-line:#C5CBD3;--ctl-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238A94A6' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E")}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--ctl-accent:#3B82F6;--ctl-line:#475569}}
+:root[data-theme=dark]{--ctl-accent:#3B82F6;--ctl-line:#475569}
+:root[data-theme=light]{--ctl-accent:#2563EB;--ctl-line:#C5CBD3}
+
+/* Checkbox: 16px rounded box, white tick on the accent fill. Zero specificity so a
+   component can resize it (the tick scales with the box). */
+:where(input[type=checkbox]){-webkit-appearance:none;appearance:none;width:16px;height:16px;margin:0;flex-shrink:0;
+  border:1.5px solid var(--ctl-line);border-radius:4px;background:var(--card) center/100% no-repeat;cursor:pointer;
+  vertical-align:-3px;transition:background-color .12s,border-color .12s}
+:where(input[type=checkbox]:checked){background-color:var(--ctl-accent);border-color:var(--ctl-accent);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='4 8.5 6.8 11 12 5.5'/%3E%3C/svg%3E")}
+:where(input[type=checkbox]:indeterminate){background-color:var(--ctl-accent);border-color:var(--ctl-accent);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round'%3E%3Cline x1='4.5' y1='8' x2='11.5' y2='8'/%3E%3C/svg%3E")}
+:where(input[type=checkbox]:focus-visible){outline:2px solid #4aa7f7;outline-offset:1px}
+:where(input[type=checkbox]:disabled){opacity:.45;cursor:default}
+@media(hover:hover){:where(input[type=checkbox]:not(:checked,:indeterminate,:disabled):hover){border-color:var(--ctl-accent)}}
+
+/* Select: our chevron, 10px from the right edge, text never runs under it.
+   !important because component rules use the `background:` shorthand (which
+   resets the image) and their own horizontal padding. */
+select:not([multiple],[size]){-webkit-appearance:none;appearance:none;cursor:pointer;
+  background-image:var(--ctl-chevron)!important;background-repeat:no-repeat!important;
+  background-position:right 10px center!important;background-size:12px!important;padding-right:30px!important}
+
+/* Number fields: no spin arrows (they crowd short fields; arrow keys still step) */
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+
+/* Date / time: Layout.openPicker drives a .pk-trigger; native inputs are swapped
+   for one automatically (_layout.js) and stay hidden as .pk-native. */
+.pk-native{display:none!important}
+.pk-trigger{display:inline-flex;align-items:center;gap:7px;height:var(--ctl-h);padding:0 11px;flex-shrink:0;
+  border:1.5px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);
+  font:600 13px/1 inherit;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:left;cursor:pointer;
+  user-select:none;transition:border-color .12s,box-shadow .12s}
+.pk-trigger svg{width:14px;height:14px;color:var(--muted);flex-shrink:0}
+.pk-trigger .pk-val{overflow:hidden;text-overflow:ellipsis}
+.pk-trigger.pk-empty .pk-val{color:var(--muted);font-weight:500}
+.pk-trigger:disabled{opacity:.5;cursor:default}
+@media(hover:hover){.pk-trigger:hover:not(:disabled){border-color:var(--ctl-accent)}}
+.pk-trigger.open{border-color:var(--ctl-accent);box-shadow:0 0 0 3px rgba(37,99,235,.14)}
+.pk-trigger:focus-visible{outline:2px solid #4aa7f7;outline-offset:0}
+.pk-drop{position:fixed;z-index:10000;background:var(--card);border:1px solid var(--border);border-radius:12px;
+  box-shadow:0 8px 28px rgba(0,0,0,.14),0 2px 6px rgba(0,0,0,.07);overflow:hidden;animation:pk-in .12s ease-out}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .pk-drop{box-shadow:0 8px 28px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.25)}}
+:root[data-theme=dark] .pk-drop{box-shadow:0 8px 28px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.25)}
+@keyframes pk-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.pk-cal{width:252px;padding:14px 14px 8px}
+.pk-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.pk-mlbl{font-size:13.5px;font-weight:600;color:var(--text)}
+.pk-nav{width:28px;height:28px;display:flex;align-items:center;justify-content:center;border:none;border-radius:7px;
+  background:var(--bg);color:var(--sub);cursor:pointer;transition:background-color .1s,color .1s}
+.pk-nav svg{width:14px;height:14px}
+.pk-nav[data-nav="-1"] svg{transform:rotate(90deg)}
+.pk-nav[data-nav="1"] svg{transform:rotate(-90deg)}
+.pk-nav:disabled{opacity:.3;cursor:default}
+@media(hover:hover){.pk-nav:hover:not(:disabled){background:var(--g0);color:var(--text)}}
+.pk-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px}
+.pk-dow{font-size:11px;font-weight:500;text-align:center;color:var(--muted);padding-bottom:6px}
+.pk-day{height:30px;border:none;border-radius:7px;background:transparent;font:inherit;font-size:12.5px;color:var(--text);
+  cursor:pointer;font-variant-numeric:tabular-nums;transition:background-color .1s}
+@media(hover:hover){.pk-day:hover:not(:disabled,.sel){background:var(--g0)}}
+.pk-day.today{color:var(--ctl-accent);font-weight:600}
+.pk-day.sel{background:var(--ctl-accent);color:#fff;font-weight:600}
+.pk-day:disabled{opacity:.25;cursor:default}
+.pk-foot{display:flex;justify-content:space-between;margin-top:6px;padding-top:6px;border-top:1px solid var(--border)}
+.pk-link{border:none;background:none;padding:6px 4px;font:inherit;font-size:12.5px;font-weight:500;color:var(--link);cursor:pointer}
+.pk-link:disabled{color:var(--muted);cursor:default}
+.pk-time{display:flex;width:168px;height:208px}
+.pk-col{flex:1;overflow-y:auto;padding:4px;display:flex;flex-direction:column;gap:1px;
+  scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.pk-sep{display:flex;align-items:center;padding:0 2px;font-weight:600;color:var(--muted)}
+.pk-opt{flex-shrink:0;height:34px;border:none;border-radius:7px;background:transparent;font:inherit;font-size:13px;
+  color:var(--text);cursor:pointer;font-variant-numeric:tabular-nums}
+@media(hover:hover){.pk-opt:hover:not(.sel){background:var(--g0)}}
+.pk-opt.sel{background:var(--ctl-accent);color:#fff;font-weight:600}
 .modal-field{margin-bottom:14px}
 
 /* ── changelog modal ─────────────────────────────────────────────────────── */
@@ -730,7 +811,7 @@ input.modal-input,.modal-select{height:var(--ctl-h);padding-top:0;padding-bottom
   .ot-tile-lbl{font-size:13px}
   .add-form{flex-direction:column;gap:12px}
   .add-field{width:100%}
-  .pick-trigger{width:100%;font-size:16px!important;padding:0 14px;box-sizing:border-box}
+  .add-field .pk-trigger{width:100%;font-size:16px;padding:0 14px}
   .add-btn{width:100%;font-size:16px;padding:0 20px}
 
   /* ── notes page ───────────────────────────────────── */
@@ -779,7 +860,7 @@ input.modal-input,.modal-select{height:var(--ctl-h);padding-top:0;padding-bottom
    tween would only make them feel slower. Applies to admin.html too.
    Hover effects elsewhere are wrapped in @media(hover:hover) so a tap on a
    phone doesn't leave a button stuck in its hover color. */
-:where(.bp,.pb,.btn-sm,.add-btn,.wn-btn,.wn-today,.pick-trigger,.print-btn,.month-nav-btn,
+:where(.bp,.pb,.btn-sm,.add-btn,.wn-btn,.wn-today,.pk-trigger,.print-btn,.month-nav-btn,
   .pr-more-btn,.go-btn,.ib,.chip,.reason-chip,.mp-btn,.seg-btn,.view-toggle button,
   .inv-tabs button,.nurse-opt,.wz-opt,.ph-help,.lg-approx,.book-link,.demo-link,.demo-x):active:not(:disabled){transform:scale(.97)}
 
@@ -792,8 +873,8 @@ input.modal-input,.modal-select{height:var(--ctl-h);padding-top:0;padding-bottom
   .modal-box,.ann-modal,.cl-box{transform:none!important;animation-name:none!important}
   .ann-dd .ann-modal{animation:none!important}
   .toast{transform:none!important}
-  .pick-drop,.filter-panel{animation:none!important}
-  :where(.bp,.pb,.btn-sm,.add-btn,.wn-btn,.wn-today,.pick-trigger,.print-btn,.month-nav-btn,
+  .pk-drop,.filter-panel{animation:none!important}
+  :where(.bp,.pb,.btn-sm,.add-btn,.wn-btn,.wn-today,.pk-trigger,.print-btn,.month-nav-btn,
     .pr-more-btn,.go-btn,.ib,.chip,.reason-chip,.mp-btn,.seg-btn,.view-toggle button,
     .inv-tabs button,.nurse-opt,.wz-opt,.act-btn,.stp-b,.notes-fab,.ph-help,.lg-approx,.book-link,.demo-link,.demo-x):active{transform:none!important}
   html{scroll-behavior:auto!important}
