@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="診所追蹤">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>加班紀錄</title>
-<link rel="stylesheet" href="/static/_layout.css?v=105">
+<link rel="stylesheet" href="/static/_layout.css?v=106">
 <style>
 /* ── month nav (page header) ───────────────────────────────────────────── */
 .month-nav { display:flex; align-items:center; gap:6px; }
@@ -44,80 +44,7 @@
 @media(hover:hover){.add-btn:hover{ background:#8fc5f0; }}
 .add-btn:disabled { opacity:.5; cursor:default; }
 
-/* ── custom picker trigger ─────────────────────────────────────────────── */
-.pick-trigger {
-  display:inline-flex; align-items:center; gap:8px;
-  border:1.5px solid var(--border); border-radius:8px;
-  background:var(--card); color:var(--text);
-  font:600 13px/1 system-ui,-apple-system,'Microsoft JhengHei',sans-serif;
-  height:var(--ctl-h); padding:0 12px; cursor:pointer; text-align:left; white-space:nowrap;
-  transition:border-color .12s, box-shadow .12s; user-select:none;
-}
-@media(hover:hover){.pick-trigger:hover{ border-color:var(--sub); }}
-.pick-trigger.open  { border-color:var(--g5); box-shadow:0 0 0 3px rgba(107,114,128,.12); }
-.pick-trigger svg   { width:14px; height:14px; color:var(--muted); flex-shrink:0; }
-.pick-trigger-val   { font-variant-numeric:tabular-nums; }
-
-/* ── picker dropdown shell ─────────────────────────────────────────────── */
-.pick-drop {
-  position:absolute; top:calc(100% + 6px); left:0; z-index:600;
-  background:var(--card); border:1px solid var(--border); border-radius:12px;
-  box-shadow:0 8px 28px rgba(0,0,0,.14), 0 2px 6px rgba(0,0,0,.07);
-  overflow:hidden; animation:pick-in .12s ease;
-}
-@keyframes pick-in { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:none} }
-@media(prefers-color-scheme:dark){
-  :root:not([data-theme=light]) .pick-drop { box-shadow:0 8px 28px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.25); }
-}
-:root[data-theme=dark] .pick-drop { box-shadow:0 8px 28px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.25); }
-
-/* ── calendar picker ───────────────────────────────────────────────────── */
-.cal-drop { padding:14px; width:248px; }
-.cal-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
-.cal-nav-btn {
-  width:26px; height:26px; border:none; border-radius:6px; background:var(--bg);
-  color:var(--sub); cursor:pointer; font-size:14px;
-  display:flex; align-items:center; justify-content:center; transition:background .1s, color .1s;
-}
-@media(hover:hover){.cal-nav-btn:hover:not(:disabled){ background:var(--g0); color:var(--text); }}
-.cal-nav-btn:disabled { opacity:.3; cursor:default; }
-.cal-month-lbl { font-size:13.5px; font-weight:600; color:var(--text); }
-.cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:1px; }
-.cal-dow {
-  font-size:10px; font-weight:600; text-align:center; color:var(--muted);
-  padding:0 0 8px; letter-spacing:.04em;
-}
-.cal-day {
-  height:30px; border:none; border-radius:6px; background:transparent;
-  font-size:12.5px; color:var(--text); cursor:pointer;
-  display:flex; align-items:center; justify-content:center;
-  transition:background .1s; font-variant-numeric:tabular-nums;
-}
-@media(hover:hover){.cal-day:hover:not(:disabled){ background:var(--g0); }}
-.cal-day.cal-today                 { font-weight:600; color:#2563EB; }
-.cal-day.cal-sel                   { background:#2563EB; color:#fff; font-weight:600; }
-@media(hover:hover){.cal-day.cal-sel:hover{ background:#1D4ED8; }}
-.cal-day.cal-other                 { color:var(--muted); }
-.cal-day:disabled                  { opacity:.25; cursor:default; }
-
-/* ── time picker ───────────────────────────────────────────────────────── */
-.time-drop { display:flex; width:160px; height:190px; }
-.time-col {
-  flex:1; overflow-y:auto; scroll-behavior:smooth;
-  scrollbar-width:thin; scrollbar-color:var(--border) transparent;
-  padding:4px;
-}
-.time-col::-webkit-scrollbar { width:4px; }
-.time-col::-webkit-scrollbar-thumb { background:var(--border); border-radius:4px; }
-.time-sep { display:flex; align-items:center; padding:0 4px; font-weight:600; color:var(--muted); font-size:16px; }
-.time-opt {
-  display:flex; align-items:center; justify-content:center;
-  height:34px; border-radius:7px; font-size:13px;
-  font-variant-numeric:tabular-nums; color:var(--text); cursor:pointer;
-  transition:background .1s; letter-spacing:.04em;
-}
-@media(hover:hover){.time-opt:hover{ background:var(--g0); }}
-.time-opt.t-sel    { background:#2563EB; color:#fff; font-weight:600; }
+.add-field .pk-trigger, .edit-field .pk-trigger { width:100%; }
 
 /* ── note text input ───────────────────────────────────────────────────── */
 .note-inp {
@@ -169,7 +96,7 @@
   background:var(--card); border-radius:14px; padding:20px 22px;
   width:100%; max-width:380px;
   box-shadow:0 20px 60px rgba(0,0,0,.2), 0 4px 12px rgba(0,0,0,.1);
-  animation:pick-in .14s ease;
+  animation:pk-in .14s ease-out;
 }
 .edit-card-title { font-size:15px; font-weight:600; color:var(--text); margin-bottom:14px; }
 .edit-field { display:flex; flex-direction:column; gap:5px; position:relative; }
@@ -318,29 +245,17 @@
           <!-- Date picker -->
           <div class="add-field" id="dp-wrap">
             <span class="add-lbl">日期</span>
-            <button type="button" class="pick-trigger" id="dp-trigger" onclick="togglePicker('dp')">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-              <span class="pick-trigger-val" id="dp-display" style="min-width:102px">選擇日期</span>
-            </button>
-            <div class="pick-drop cal-drop" id="dp-drop" style="display:none"></div>
+            <input type="date" id="dp" required data-placeholder="選擇日期">
           </div>
           <!-- Start time picker -->
           <div class="add-field" id="tp-start-wrap">
             <span class="add-lbl">開始時間</span>
-            <button type="button" class="pick-trigger" id="tp-start-trigger" onclick="togglePicker('tp-start')">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 15 15"/></svg>
-              <span class="pick-trigger-val" id="tp-start-display" style="min-width:42px">18:00</span>
-            </button>
-            <div class="pick-drop time-drop" id="tp-start-drop" style="display:none"></div>
+            <input type="time" id="tp-start" required value="18:00">
           </div>
           <!-- End time picker -->
           <div class="add-field" id="tp-end-wrap">
             <span class="add-lbl">結束時間</span>
-            <button type="button" class="pick-trigger" id="tp-end-trigger" onclick="togglePicker('tp-end')">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 15 15"/></svg>
-              <span class="pick-trigger-val" id="tp-end-display" style="min-width:42px">20:00</span>
-            </button>
-            <div class="pick-drop time-drop" id="tp-end-drop" style="display:none"></div>
+            <input type="time" id="tp-end" required value="20:00">
           </div>
           <!-- Note -->
           <div class="add-field" style="flex:1;min-width:160px">
@@ -375,28 +290,16 @@
           <div style="display:flex;flex-direction:column;gap:12px">
             <div class="edit-field">
               <span class="add-lbl">日期</span>
-              <button type="button" class="pick-trigger" id="edp-trigger" onclick="editTogglePicker('edp')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                <span class="pick-trigger-val" id="edp-display" style="min-width:102px">選擇日期</span>
-              </button>
-              <div class="pick-drop cal-drop" id="edp-drop" style="display:none"></div>
+              <input type="date" id="edp" required data-placeholder="選擇日期">
             </div>
             <div style="display:flex;gap:10px">
               <div class="edit-field" style="flex:1">
                 <span class="add-lbl">開始時間</span>
-                <button type="button" class="pick-trigger" id="etp-start-trigger" onclick="editTogglePicker('etp-start')">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 15 15"/></svg>
-                  <span class="pick-trigger-val" id="etp-start-display" style="min-width:42px">18:00</span>
-                </button>
-                <div class="pick-drop time-drop" id="etp-start-drop" style="display:none"></div>
+                <input type="time" id="etp-start" required value="18:00">
               </div>
               <div class="edit-field" style="flex:1">
                 <span class="add-lbl">結束時間</span>
-                <button type="button" class="pick-trigger" id="etp-end-trigger" onclick="editTogglePicker('etp-end')">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 15 15"/></svg>
-                  <span class="pick-trigger-val" id="etp-end-display" style="min-width:42px">20:00</span>
-                </button>
-                <div class="pick-drop time-drop" id="etp-end-drop" style="display:none"></div>
+                <input type="time" id="etp-end" required value="20:00">
               </div>
             </div>
             <div class="edit-field">
@@ -425,7 +328,7 @@
   </div>
 </div>
 
-<script src="/static/_layout.js?v=105"></script>
+<script src="/static/_layout.js?v=106"></script>
 <script src="/static/auth-client.js"></script>
 <script>
 (function () {
@@ -442,16 +345,6 @@
   });
   document.getElementById('ot-demo').innerHTML = L.demoLink('overtime');
 
-  /* ── picker state ─────────────────────────────────────────────────────── */
-  var _openPicker = null;   // 'dp' | 'tp-start' | 'tp-end' | null
-
-  // date picker state
-  var _dpYear = 0, _dpMon = 0, _dpDay = 0;
-  var _dpNavYear = 0, _dpNavMon = 0;
-
-  // time picker states: { h, m }
-  var _tp = { 'tp-start': { h: 18, m: 0 }, 'tp-end': { h: 20, m: 0 } };
-
   /* ── page state ───────────────────────────────────────────────────────── */
   var _nurseName   = '';
   var _nurseFilter = '';   // PIN-selected nurse; falls back to JWT display_name
@@ -464,160 +357,23 @@
   /* ── helpers ──────────────────────────────────────────────────────────── */
   function pad2(n) { return String(n).padStart(2, '0'); }
   function monthStr(y, m) { return y + '-' + pad2(m); }
-  function todayParts() { var d = new Date(); return [d.getFullYear(), d.getMonth()+1, d.getDate()]; }
   // A month that has ended is read-only, except during the first 3 days of the next month
   // (same rule as _ot_month_closed in main.py, which enforces it)
   function monthClosed(y, m) {
     var d = new Date(); d.setDate(d.getDate() - 3);
     return y * 12 + m < d.getFullYear() * 12 + d.getMonth() + 1;
   }
+  // The date pickers start at the first month still open
+  var _openFrom = (function () { var d = new Date(); d.setDate(d.getDate() - 3); return monthStr(d.getFullYear(), d.getMonth() + 1) + '-01'; })();
+  document.getElementById('dp').min = _openFrom;
+  document.getElementById('edp').min = _openFrom;
+  function $v(id) { return document.getElementById(id).value; }
   function calcMins(sh, sm, eh, em) { return (eh*60+em) - (sh*60+sm); }
   function fmtHours(totalMins) {
     if (totalMins <= 0) return '0h';
     var h = Math.floor(totalMins/60), m = totalMins%60;
     return m ? h+'h '+m+'m' : h+'h';
   }
-
-  /* ── date picker ──────────────────────────────────────────────────────── */
-  function dpRender() {
-    var drop = document.getElementById('dp-drop');
-    var today = todayParts();
-    var daysInMon = new Date(_dpNavYear, _dpNavMon, 0).getDate();
-    var firstDow  = new Date(_dpNavYear, _dpNavMon-1, 1).getDay();
-    var label = _dpNavYear + ' 年 ' + MON_ZH[_dpNavMon] + ' 月';
-
-    var cells = '';
-    // leading blanks
-    for (var b = 0; b < firstDow; b++) cells += '<button class="cal-day cal-other" disabled></button>';
-    // days
-    for (var d = 1; d <= daysInMon; d++) {
-      var cls = 'cal-day';
-      var isTod = (_dpNavYear===today[0] && _dpNavMon===today[1] && d===today[2]);
-      var isSel = (_dpYear===_dpNavYear && _dpMon===_dpNavMon && _dpDay===d);
-      if (isSel) cls += ' cal-sel';
-      else if (isTod) cls += ' cal-today';
-      cells += '<button class="'+cls+'" onclick="dpSelect('+d+')">'+d+'</button>';
-    }
-
-    drop.innerHTML =
-      '<div class="cal-head">' +
-        '<button class="cal-nav-btn" onclick="dpNav(-1)"' + (monthClosed(_dpNavYear, _dpNavMon - 1) ? ' disabled' : '') + '>‹</button>' +
-        '<span class="cal-month-lbl">'+label+'</span>' +
-        '<button class="cal-nav-btn" onclick="dpNav(1)">›</button>' +
-      '</div>' +
-      '<div class="cal-grid">' +
-        ['日','一','二','三','四','五','六'].map(function(d){return '<div class="cal-dow">'+d+'</div>';}).join('') +
-        cells +
-      '</div>';
-  }
-
-  window.dpNav = function(dir) {
-    if (dir < 0 && monthClosed(_dpNavYear, _dpNavMon - 1)) return;
-    _dpNavMon += dir;
-    if (_dpNavMon > 12) { _dpNavMon = 1;  _dpNavYear++; }
-    if (_dpNavMon < 1)  { _dpNavMon = 12; _dpNavYear--; }
-    dpRender();
-  };
-
-  window.dpSelect = function(day) {
-    _dpYear = _dpNavYear; _dpMon = _dpNavMon; _dpDay = day;
-    var val = _dpYear + '-' + pad2(_dpMon) + '-' + pad2(_dpDay);
-    document.getElementById('dp-display').textContent = val;
-    closePicker();
-  };
-
-  /* ── time picker ──────────────────────────────────────────────────────── */
-  function tpRender(id) {
-    var drop = document.getElementById(id+'-drop');
-    var st   = _tp[id];
-    var hCells = '', mCells = '';
-
-    for (var h = 0; h < 24; h++) {
-      var hCls = (h === st.h) ? 'time-opt t-sel' : 'time-opt';
-      hCells += '<div class="'+hCls+'" onclick="tpSelH(\''+id+'\','+h+')">'+pad2(h)+'</div>';
-    }
-    for (var mi = 0; mi < 60; mi += 5) {
-      var mCls = (mi === st.m) ? 'time-opt t-sel' : 'time-opt';
-      mCells += '<div class="'+mCls+'" onclick="tpSelM(\''+id+'\','+mi+')">'+pad2(mi)+'</div>';
-    }
-
-    drop.innerHTML =
-      '<div class="time-col" id="'+id+'-hcol">'+hCells+'</div>' +
-      '<div class="time-sep">:</div>' +
-      '<div class="time-col" id="'+id+'-mcol">'+mCells+'</div>';
-
-    // scroll selected into view after render
-    requestAnimationFrame(function() {
-      var hSel = drop.querySelector('.t-sel');
-      if (hSel) hSel.scrollIntoView({ block:'center' });
-      var mSel = drop.querySelectorAll('.t-sel')[1];
-      if (mSel) mSel.scrollIntoView({ block:'center' });
-    });
-  }
-
-  function tpUpdate(id) {
-    var st = _tp[id];
-    document.getElementById(id+'-display').textContent = pad2(st.h) + ':' + pad2(st.m);
-    tpRender(id);
-  }
-
-  window.tpSelH = function(id, h) {
-    _tp[id].h = h;
-    tpUpdate(id);
-  };
-  window.tpSelM = function(id, m) {
-    _tp[id].m = m;
-    tpUpdate(id);
-    // close after picking minute
-    closePicker();
-  };
-
-  /* ── picker open/close ────────────────────────────────────────────────── */
-  function openPicker(id) {
-    _openPicker = id;
-    // initialize nav state for date picker
-    if (id === 'dp') {
-      var today = todayParts();
-      _dpNavYear = _dpYear || today[0];
-      _dpNavMon  = _dpMon  || today[1];
-      dpRender();
-    } else {
-      tpRender(id);
-    }
-    document.getElementById(id+'-drop').style.display = '';
-    document.getElementById(id+'-trigger').classList.add('open');
-  }
-
-  function closePicker() {
-    if (!_openPicker) return;
-    document.getElementById(_openPicker+'-drop').style.display = 'none';
-    document.getElementById(_openPicker+'-trigger').classList.remove('open');
-    _openPicker = null;
-  }
-
-  window.togglePicker = function(id) {
-    if (_openPicker === id) { closePicker(); return; }
-    closePicker();
-    openPicker(id);
-  };
-
-  // close on outside click
-  document.addEventListener('mousedown', function(e) {
-    if (_openPicker) {
-      var trigger = document.getElementById(_openPicker+'-trigger');
-      var drop    = document.getElementById(_openPicker+'-drop');
-      if (trigger && !trigger.contains(e.target) && drop && !drop.contains(e.target)) {
-        closePicker();
-      }
-    }
-    if (_editOpenPicker) {
-      var eTrigger = document.getElementById(_editOpenPicker+'-trigger');
-      var eDrop    = document.getElementById(_editOpenPicker+'-drop');
-      if (eTrigger && !eTrigger.contains(e.target) && eDrop && !eDrop.contains(e.target)) {
-        editClosePicker();
-      }
-    }
-  }, true);
 
   /* ── page month nav ───────────────────────────────────────────────────── */
   function updateMonthDisplay() {
@@ -727,18 +483,17 @@
   window.addEntry = function() {
     document.getElementById('add-err').style.display = 'none';
     if (!_nurseFilter) { showErr('請先選擇護理師身份'); return; }
-    var dateVal = _dpYear ? (_dpYear+'-'+pad2(_dpMon)+'-'+pad2(_dpDay)) : '';
-    var st = _tp['tp-start'], et = _tp['tp-end'];
+    var dateVal = $v('dp'), start = $v('tp-start'), end = $v('tp-end');
     if (!dateVal)   { showErr('請選擇日期'); return; }
-    if (monthClosed(_dpYear, _dpMon)) { showErr('只能記錄這個月的加班'); return; }
-    if (calcMins(st.h,st.m,et.h,et.m) <= 0) { showErr('結束時間必須晚於開始時間'); return; }
+    if (dateVal < _openFrom) { showErr('只能記錄這個月的加班'); return; }
+    if (end <= start) { showErr('結束時間必須晚於開始時間'); return; }
 
     var btn = document.getElementById('add-btn');
     btn.disabled = true; btn.textContent = '新增中…';
     L.apiAction('POST', '/api/nurse/ot-logs', {
       date: dateVal,
-      start_time: pad2(st.h)+':'+pad2(st.m),
-      end_time:   pad2(et.h)+':'+pad2(et.m),
+      start_time: start,
+      end_time:   end,
       note: document.getElementById('add-note').value,
       nurse: _nurseFilter,
     })
@@ -760,153 +515,23 @@
       .catch(function() { alert('刪除失敗'); });
   };
 
-  /* ── edit picker state ───────────────────────────────────────────────── */
   var _editId = null;
-  var _editDpYear = 0, _editDpMon = 0, _editDpDay = 0;
-  var _editDpNavYear = 0, _editDpNavMon = 0;
-  var _editTp = { 'etp-start': { h: 18, m: 0 }, 'etp-end': { h: 20, m: 0 } };
-  var _editOpenPicker = null;
-
-  /* ── edit date picker ────────────────────────────────────────────────── */
-  function editDpRender() {
-    var drop = document.getElementById('edp-drop');
-    var today = todayParts();
-    var daysInMon = new Date(_editDpNavYear, _editDpNavMon, 0).getDate();
-    var firstDow  = new Date(_editDpNavYear, _editDpNavMon-1, 1).getDay();
-    var label = _editDpNavYear + ' 年 ' + MON_ZH[_editDpNavMon] + ' 月';
-    var cells = '';
-    for (var b = 0; b < firstDow; b++) cells += '<button class="cal-day cal-other" disabled></button>';
-    for (var d = 1; d <= daysInMon; d++) {
-      var cls = 'cal-day';
-      var isTod = (_editDpNavYear===today[0] && _editDpNavMon===today[1] && d===today[2]);
-      var isSel = (_editDpYear===_editDpNavYear && _editDpMon===_editDpNavMon && _editDpDay===d);
-      if (isSel) cls += ' cal-sel';
-      else if (isTod) cls += ' cal-today';
-      cells += '<button class="'+cls+'" onclick="editDpSelect('+d+')">'+d+'</button>';
-    }
-    drop.innerHTML =
-      '<div class="cal-head">' +
-        '<button class="cal-nav-btn" onclick="editDpNav(-1)"' + (monthClosed(_editDpNavYear, _editDpNavMon - 1) ? ' disabled' : '') + '>‹</button>' +
-        '<span class="cal-month-lbl">'+label+'</span>' +
-        '<button class="cal-nav-btn" onclick="editDpNav(1)">›</button>' +
-      '</div>' +
-      '<div class="cal-grid">' +
-        ['日','一','二','三','四','五','六'].map(function(d){return '<div class="cal-dow">'+d+'</div>';}).join('') +
-        cells +
-      '</div>';
-  }
-
-  window.editDpNav = function(dir) {
-    if (dir < 0 && monthClosed(_editDpNavYear, _editDpNavMon - 1)) return;
-    _editDpNavMon += dir;
-    if (_editDpNavMon > 12) { _editDpNavMon = 1;  _editDpNavYear++; }
-    if (_editDpNavMon < 1)  { _editDpNavMon = 12; _editDpNavYear--; }
-    editDpRender();
-  };
-
-  window.editDpSelect = function(day) {
-    _editDpYear = _editDpNavYear; _editDpMon = _editDpNavMon; _editDpDay = day;
-    var val = _editDpYear + '-' + pad2(_editDpMon) + '-' + pad2(_editDpDay);
-    document.getElementById('edp-display').textContent = val;
-    editClosePicker();
-  };
-
-  /* ── edit time picker ────────────────────────────────────────────────── */
-  function editTpRender(id) {
-    var drop = document.getElementById(id+'-drop');
-    var st   = _editTp[id];
-    var hCells = '', mCells = '';
-    for (var h = 0; h < 24; h++) {
-      var hCls = (h === st.h) ? 'time-opt t-sel' : 'time-opt';
-      hCells += '<div class="'+hCls+'" onclick="editTpSelH(\''+id+'\','+h+')">'+pad2(h)+'</div>';
-    }
-    for (var mi = 0; mi < 60; mi += 5) {
-      var mCls = (mi === st.m) ? 'time-opt t-sel' : 'time-opt';
-      mCells += '<div class="'+mCls+'" onclick="editTpSelM(\''+id+'\','+mi+')">'+pad2(mi)+'</div>';
-    }
-    drop.innerHTML =
-      '<div class="time-col" id="'+id+'-hcol">'+hCells+'</div>' +
-      '<div class="time-sep">:</div>' +
-      '<div class="time-col" id="'+id+'-mcol">'+mCells+'</div>';
-    requestAnimationFrame(function() {
-      var hSel = drop.querySelector('.t-sel');
-      if (hSel) hSel.scrollIntoView({ block:'center' });
-      var mSel = drop.querySelectorAll('.t-sel')[1];
-      if (mSel) mSel.scrollIntoView({ block:'center' });
-    });
-  }
-
-  function editTpUpdate(id) {
-    var st = _editTp[id];
-    document.getElementById(id+'-display').textContent = pad2(st.h) + ':' + pad2(st.m);
-    editTpRender(id);
-  }
-
-  window.editTpSelH = function(id, h) {
-    _editTp[id].h = h;
-    editTpUpdate(id);
-  };
-  window.editTpSelM = function(id, m) {
-    _editTp[id].m = m;
-    editTpUpdate(id);
-    editClosePicker();
-  };
-
-  /* ── edit picker open/close ──────────────────────────────────────────── */
-  function editOpenPicker(id) {
-    _editOpenPicker = id;
-    if (id === 'edp') {
-      var today = todayParts();
-      _editDpNavYear = _editDpYear || today[0];
-      _editDpNavMon  = _editDpMon  || today[1];
-      editDpRender();
-    } else {
-      editTpRender(id);
-    }
-    document.getElementById(id+'-drop').style.display = '';
-    document.getElementById(id+'-trigger').classList.add('open');
-  }
-
-  function editClosePicker() {
-    if (!_editOpenPicker) return;
-    document.getElementById(_editOpenPicker+'-drop').style.display = 'none';
-    document.getElementById(_editOpenPicker+'-trigger').classList.remove('open');
-    _editOpenPicker = null;
-  }
-
-  window.editTogglePicker = function(id) {
-    if (_editOpenPicker === id) { editClosePicker(); return; }
-    editClosePicker();
-    editOpenPicker(id);
-  };
 
   /* ── edit ────────────────────────────────────────────────────────────── */
   window.editEntry = function(id) {
     var rec = _logs.find(function(l) { return l.id === id; });
     if (!rec) return;
     _editId = id;
-    editClosePicker();
-    if (rec.date) {
-      var dp = rec.date.split('-').map(Number);
-      _editDpYear = dp[0]; _editDpMon = dp[1]; _editDpDay = dp[2];
-      document.getElementById('edp-display').textContent = rec.date;
-    } else {
-      _editDpYear = 0; _editDpMon = 0; _editDpDay = 0;
-      document.getElementById('edp-display').textContent = '選擇日期';
-    }
-    var sp = (rec.start_time || '18:00').split(':').map(Number);
-    _editTp['etp-start'] = { h: sp[0], m: sp[1] };
-    document.getElementById('etp-start-display').textContent = pad2(sp[0]) + ':' + pad2(sp[1]);
-    var ep = (rec.end_time || '20:00').split(':').map(Number);
-    _editTp['etp-end'] = { h: ep[0], m: ep[1] };
-    document.getElementById('etp-end-display').textContent = pad2(ep[0]) + ':' + pad2(ep[1]);
+    document.getElementById('edp').value = rec.date || '';
+    document.getElementById('etp-start').value = rec.start_time || '18:00';
+    document.getElementById('etp-end').value = rec.end_time || '20:00';
     document.getElementById('edit-note').value = rec.note || '';
     document.getElementById('edit-err').style.display = 'none';
     document.getElementById('edit-modal').classList.add('show');
   };
 
   window.cancelEdit = function() {
-    editClosePicker();
+    L.closePicker();
     _editId = null;
     document.getElementById('edit-modal').classList.remove('show');
   };
@@ -917,9 +542,7 @@
 
   window.saveEdit = function() {
     if (!_editId) return;
-    var date = _editDpYear ? (_editDpYear+'-'+pad2(_editDpMon)+'-'+pad2(_editDpDay)) : '';
-    var st   = _editTp['etp-start'];
-    var et   = _editTp['etp-end'];
+    var date  = $v('edp'), start = $v('etp-start'), end = $v('etp-end');
     var note = document.getElementById('edit-note').value;
     var errEl = document.getElementById('edit-err');
     errEl.style.display = 'none';
@@ -927,7 +550,7 @@
       errEl.className = 'ot-err-msg'; errEl.textContent = '請選擇日期'; errEl.style.display = '';
       return;
     }
-    if (calcMins(st.h,st.m,et.h,et.m) <= 0) {
+    if (end <= start) {
       errEl.className = 'ot-err-msg'; errEl.textContent = '結束時間必須晚於開始時間'; errEl.style.display = '';
       return;
     }
@@ -935,8 +558,8 @@
     btn.disabled = true; btn.textContent = '儲存中…';
     L.apiAction('PUT', '/api/nurse/ot-logs/' + _editId, {
       date: date,
-      start_time: pad2(st.h)+':'+pad2(st.m),
-      end_time:   pad2(et.h)+':'+pad2(et.m),
+      start_time: start,
+      end_time:   end,
       note: note,
       nurse: _nurseFilter,
     })
@@ -966,9 +589,6 @@
   (function init() {
     var d = new Date();
     _currentYear = d.getFullYear(); _currentMon = d.getMonth()+1;
-    // default date picker to today
-    _dpNavYear = _currentYear; _dpNavMon = _currentMon;
-    // don't pre-select today — let nurse pick
     updateMonthDisplay();
 
     L.apiFetch('/api/me')
