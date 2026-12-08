@@ -12,7 +12,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="robots" content="noindex, nofollow">
 <title>管理員後台 — 魏宏杰診所</title>
-<link rel="stylesheet" href="/static/_layout.css?v=106">
+<link rel="stylesheet" href="/static/_layout.css?v=107">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0 }
 
@@ -939,6 +939,8 @@ tbody tr:last-child td { border-bottom: none; }
   box-shadow: var(--shadow);
   padding: 14px;
   width: 280px;
+  max-height: calc(100vh - 16px);  /* 常用班別 made it taller: scroll inside on short screens */
+  overflow-y: auto;
   display: none;
 }
 .sched-time-popover.show { display: block; }
@@ -1035,6 +1037,36 @@ tbody tr:last-child td { border-bottom: none; }
 .stp-confirm:disabled { opacity: .4; cursor: default; }
 @media(hover:hover){.stp-confirm:not(:disabled):hover{ background: #1D4ED8; }}
 .stp-cur-time { font-size: 12px; font-weight: 600; color: var(--blue); font-variant-numeric: tabular-nums; }
+/* 常用班別 — the clinic's saved start–end pairs, one tap fills the cell */
+.stp-preset-head { display: flex; align-items: center; justify-content: space-between; }
+.stp-link { background: none; border: none; padding: 0; font: 500 11.5px/1 var(--font); color: var(--blue); cursor: pointer; }
+@media(hover:hover){.stp-link:hover{ text-decoration: underline; }}
+.stp-presets { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+.stp-preset {
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 28px; padding: 0 11px;
+  border: 1px solid var(--border-mid); border-radius: 999px; background: var(--surface);
+  font: 600 12px/1 var(--font); font-variant-numeric: tabular-nums; color: var(--text-1);
+  cursor: pointer; transition: background-color .1s, border-color .1s, color .1s;
+}
+.stp-preset .sp-name { font-weight: 500; color: var(--text-3); }
+@media(hover:hover){.stp-preset:hover{ border-color: var(--blue); background: var(--blue-bg); }}
+.stp-preset.selected { background: var(--blue); border-color: var(--blue); color: #fff; }
+.stp-preset.selected .sp-name { color: inherit; opacity: .8; }
+.stp-preset.stp-preset-add { border-style: dashed; font-weight: 500; color: var(--text-2); background: none; }
+.stp-preset-empty { font-size: 11.5px; line-height: 1.5; color: var(--text-3); margin-bottom: 12px; }
+/* 常用班別 manage window */
+.sched-preset-modal { width: 460px; }
+.spm-slot { padding: 12px 0; border-bottom: 1px solid var(--border); }
+.spm-slot:last-child { border-bottom: none; }
+.spm-slot-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 13px; font-weight: 600; color: var(--text-1); }
+.spm-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.spm-row .pk-trigger { width: 92px; flex-shrink: 0; }
+.spm-dash { color: var(--text-3); font-size: 12px; }
+.spm-row .spm-name { flex: 1 1 auto; min-width: 0; height: var(--ctl-h); }
+.spm-row.bad .pk-trigger { border-color: var(--red); }
+.spm-empty { font-size: 12px; color: var(--text-3); }
+.spm-err { flex: 1; font-size: 12px; color: var(--red); align-self: center; }
 
 /* Segmented control — the container is the control, so it takes the shared height */
 .seg-toggle {
@@ -1538,6 +1570,12 @@ tbody tr:last-child td { border-bottom: none; }
   .stp-label { font-size: 13px; font-weight: 600; text-transform: none; letter-spacing: 0; margin-bottom: 10px; }
   .stp-chips { max-height: none; overflow-y: visible; gap: 8px; margin-bottom: 16px; }
   .stp-col { height: 160px !important; }
+  .stp-presets { gap: 8px; margin-bottom: 16px; }
+  .stp-preset { height: var(--ctl-h-touch); padding: 0 16px; font-size: 14px; border-radius: 10px; }
+  .stp-link { font-size: 13px; padding: 6px 0; }
+  .stp-preset-empty { font-size: 13px; margin-bottom: 16px; }
+  .sched-preset-modal { width: calc(100vw - 32px); }
+  .spm-row .pk-trigger { width: 96px; }
 
   /* ── Staff modal: full width ─────────────────────────────────────────── */
   .sched-staff-modal { width: calc(100vw - 32px); max-width: none; }
@@ -1865,7 +1903,7 @@ select.lfi{height:var(--ctl-h)}
 .send-panel{border:1px solid var(--border);border-radius:var(--radius-s);padding:16px;background:var(--bg);margin-bottom:16px}
 .send-panel-title{font-size:12px;font-weight:500;color:var(--text-2);margin-bottom:10px}
 </style>
-<script src="/static/_layout.js?v=106"></script>
+<script src="/static/_layout.js?v=107"></script>
 <script src="/static/admin-auth.js?v=5"></script>
 </head>
 <body>
@@ -2134,6 +2172,7 @@ select.lfi{height:var(--ctl-h)}
         </div>
         <button class="btn-sm" id="sched-publish-btn" onclick="togglePublish()">—</button>
         <button class="btn-sm" onclick="copyLastWeek()">複製上週</button>
+        <button class="btn-sm" onclick="openPresetModal()">常用班別</button>
       </div>
     </div>
     <div class="sched-legend" id="sched-legend" style="margin-bottom:12px">
@@ -3604,6 +3643,19 @@ select.lfi{height:var(--ctl-h)}
     <div class="sched-staff-foot">
       <button class="btn-sm primary" onclick="addNursePrompt()">＋ 新增人員</button>
       <button class="btn-sm" onclick="closeStaffModal()">關閉</button>
+    </div>
+  </div>
+</div>
+
+<div class="sched-staff-overlay modal-overlay" id="sched-preset-overlay" onclick="if (event.target === this) closePresetModal()">
+  <div class="sched-staff-modal sched-preset-modal">
+    <h3>常用班別</h3>
+    <p class="sched-staff-sub">排班時，點時段後最上面就會列出這些班別，點一下就填好開始和結束時間。名稱可不填。</p>
+    <div id="sched-preset-list"></div>
+    <div class="sched-staff-foot">
+      <span class="spm-err" id="sched-preset-err"></span>
+      <button class="btn-sm" onclick="closePresetModal()">取消</button>
+      <button class="btn-sm primary" id="sched-preset-save" onclick="savePresetModal()">儲存</button>
     </div>
   </div>
 </div>
@@ -5202,6 +5254,7 @@ async function loadSchedule() {
       api('/api/pharmacists'),
       api(`/api/admin/shifts?week_start=${weekStart}`),
       api(`/api/admin/shifts/publish-status?week_start=${weekStart}`),
+      loadShiftPresets(),
     ]);
     nursesCache = nurses;
     pharmacistsCache = pharmacists;
@@ -5703,7 +5756,7 @@ function renderSchedScrollPicker() {
   const duration = (start && end) ? `${timeDiffHours(start, end).toFixed(2)} 小時` : '';
   const confirmDis = (start && end) ? '' : ' disabled';
 
-  const _scrollBodyHtml = `${_stpLeaveHtml()}
+  const _scrollBodyHtml = `${_stpLeaveHtml()}${_stpPresetHtml()}
     <div class="stp-mode-row">
       <button class="stp-mode-btn" data-stp-mode="chips">快選</button>
       <button class="stp-mode-btn stp-active" data-stp-mode="scroll">自訂</button>
@@ -5770,7 +5823,7 @@ function renderTimePopover() {
   }).join('');
   const duration = (start && end) ? `${timeDiffHours(start, end).toFixed(2)} 小時` : '';
 
-  const _chipsBodyHtml = `${_stpLeaveHtml()}
+  const _chipsBodyHtml = `${_stpLeaveHtml()}${_stpPresetHtml()}
     <div class="stp-mode-row">
       <button class="stp-mode-btn stp-active" data-stp-mode="chips">快選</button>
       <button class="stp-mode-btn" data-stp-mode="scroll">自訂</button>
@@ -5808,6 +5861,24 @@ $('sched-time-popover').addEventListener('click', (e) => {
 
   const modeBtn = e.target.closest('.stp-mode-btn[data-stp-mode]');
   if (modeBtn) { toggleSchedTimeMode(modeBtn.dataset.stpMode); return; }
+
+  const presetBtn = e.target.closest('[data-role="preset"]');
+  if (presetBtn) {
+    const p = (_shiftPresets[_stpState.slot] || [])[Number(presetBtn.dataset.i)];
+    if (!p) return;
+    // keep a 清潔時段 that still fits inside the new times
+    let { cleanStart, cleanEnd } = _stpState;
+    if (!(cleanStart && cleanEnd && cleanStart >= p.start && cleanEnd <= p.end)) { cleanStart = null; cleanEnd = null; }
+    commitTimeSelection(p.start, p.end, cleanStart, cleanEnd);
+    return;
+  }
+  if (e.target.closest('[data-role="save-preset"]')) { saveCurrentAsPreset(); return; }
+  if (e.target.closest('[data-role="manage-presets"]')) {
+    $('sched-time-popover').classList.remove('show');
+    document.getElementById('sched-time-backdrop')?.classList.remove('show');
+    openPresetModal();
+    return;
+  }
 
   const leaveBtn = e.target.closest('.stp-leave-btn');
   if (leaveBtn) {
@@ -5933,6 +6004,144 @@ $('sched-time-popover').addEventListener('touchend', () => {
     setTimeout(() => { pop.style.transition = ''; }, 320);
   }
 });
+
+// ── 常用班別 (shift presets) ──────────────────────────────────────────────────
+// Saved per clinic and per 診. A preset only fills start/end through saveShiftEntry,
+// so the shift rows (and everything that reads them: 周六加班費, 從排班表帶入) are
+// the same as a time picked by hand.
+let _shiftPresets = { '早診': [], '午診': [], '晚診': [] };
+
+async function loadShiftPresets() {
+  try { _shiftPresets = (await api('/api/admin/shift-presets')).presets; }
+  catch (_) { /* the time menu still works without presets */ }
+}
+
+async function putShiftPresets(presets) {
+  const res = await fetch('/api/admin/shift-presets', {
+    method: 'PUT', credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ presets }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(typeof err.detail === 'string' ? err.detail : `HTTP ${res.status}`);
+  }
+  _shiftPresets = (await res.json()).presets;
+}
+
+function _stpPresetHtml() {
+  const { slot, start, end } = _stpState;
+  const list = _shiftPresets[slot] || [];
+  const isPreset = list.some(p => p.start === start && p.end === end);
+  const chips = list.map((p, i) =>
+    `<button type="button" class="stp-preset${p.start === start && p.end === end ? ' selected' : ''}" data-role="preset" data-i="${i}">` +
+    `<span>${p.start}–${p.end}</span>${p.name ? `<span class="sp-name">${esc(p.name)}</span>` : ''}</button>`
+  ).join('');
+  const add = (start && end && end > start && !isPreset)
+    ? `<button type="button" class="stp-preset stp-preset-add" data-role="save-preset">＋ 存成常用</button>` : '';
+  const body = (chips || add)
+    ? `<div class="stp-presets">${chips}${add}</div>`
+    : `<div class="stp-preset-empty">還沒有${slot}的常用班別。排好一格後再點開它，按「＋ 存成常用」，或按右邊的「管理」新增。</div>`;
+  return `<div class="stp-label stp-preset-head"><span>常用班別</span>` +
+    `<button type="button" class="stp-link" data-role="manage-presets">管理</button></div>${body}<hr class="stp-divider">`;
+}
+
+async function saveCurrentAsPreset() {
+  const { slot, start, end } = _stpState;
+  try {
+    await putShiftPresets({ [slot]: [...(_shiftPresets[slot] || []), { start, end, name: '' }] });
+    Layout.showToast(`已存成${slot}常用班別：${start}–${end}`);
+    if ($('sched-time-popover').classList.contains('show')) renderTimePopover();
+  } catch (e) {
+    alert('存成常用班別失敗：' + e.message);
+  }
+}
+
+let _presetDraft = null;
+
+function openPresetModal() {
+  _presetDraft = Object.fromEntries(SLOTS.map(s => [s, (_shiftPresets[s] || []).map(p => ({ ...p }))]));
+  $('sched-preset-err').textContent = '';
+  renderPresetModal();
+  const o = $('sched-preset-overlay');
+  o.classList.remove('closing');
+  o.classList.add('show');
+}
+
+function closePresetModal() {
+  Layout.closePicker();
+  const o = $('sched-preset-overlay');
+  o.classList.add('closing');
+  setTimeout(() => o.classList.remove('show', 'closing'), 150);
+}
+
+function _presetBad(p) { return !(p.start && p.end && p.end > p.start); }
+
+function renderPresetModal() {
+  Layout.closePicker();
+  $('sched-preset-list').innerHTML = SLOTS.map(slot => {
+    const rows = _presetDraft[slot].map((p, i) => `
+      <div class="spm-row" data-slot="${slot}" data-i="${i}">
+        ${Layout.pickerTrigger('time', p.start, '開始', ` onclick="presetPick(this,'${slot}',${i},'start')"`)}
+        <span class="spm-dash">–</span>
+        ${Layout.pickerTrigger('time', p.end, '結束', ` onclick="presetPick(this,'${slot}',${i},'end')"`)}
+        <input class="lfi spm-name" maxlength="10" placeholder="名稱（選填）" value="${esc(p.name || '')}"
+          oninput="_presetDraft['${slot}'][${i}].name = this.value">
+        <button type="button" class="sal-del" title="刪除" onclick="removePresetRow('${slot}',${i})">✕</button>
+      </div>`).join('');
+    return `<div class="spm-slot">
+      <div class="spm-slot-hd"><span>${slot}</span><button type="button" class="btn-sm" onclick="addPresetRow('${slot}')">＋ 新增</button></div>
+      ${rows || '<div class="spm-empty">還沒有常用班別</div>'}
+    </div>`;
+  }).join('');
+}
+
+function presetPick(btn, slot, i, field) {
+  const p = _presetDraft[slot][i];
+  const [rs, re] = SLOT_RANGE[slot];
+  Layout.openPicker(btn, {
+    type: 'time',
+    value: p[field] || (field === 'start' ? rs : re),
+    minuteStep: 5,
+    onPick: v => {
+      p[field] = v;
+      Layout.setTriggerValue(btn, v, field === 'start' ? '開始' : '結束');
+      btn.closest('.spm-row').classList.remove('bad');
+      $('sched-preset-err').textContent = '';
+    },
+  });
+}
+
+function addPresetRow(slot) {
+  _presetDraft[slot].push({ start: '', end: '', name: '' });
+  renderPresetModal();
+}
+
+function removePresetRow(slot, i) {
+  _presetDraft[slot].splice(i, 1);
+  renderPresetModal();
+}
+
+async function savePresetModal() {
+  let bad = 0;
+  document.querySelectorAll('#sched-preset-list .spm-row').forEach(row => {
+    const isBad = _presetBad(_presetDraft[row.dataset.slot][Number(row.dataset.i)]);
+    row.classList.toggle('bad', isBad);
+    if (isBad) bad++;
+  });
+  if (bad) { $('sched-preset-err').textContent = '紅框的班別要選開始和結束時間，結束要晚於開始'; return; }
+  const btn = $('sched-preset-save');
+  btn.disabled = true;
+  try {
+    await putShiftPresets(_presetDraft);
+    closePresetModal();
+    Layout.showToast('常用班別已儲存');
+  } catch (e) {
+    $('sched-preset-err').textContent = '儲存失敗：' + e.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
 
 function commitTimeSelection(start, end, cleanStart, cleanEnd) {
   const { nurse, date, slot } = _stpState;

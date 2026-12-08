@@ -1,6 +1,6 @@
 from datetime import date
 from typing import Literal, Optional
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 MsptStage = Literal["收案", "追1", "追2", "追3", "年度追蹤"]
 
@@ -290,6 +290,17 @@ class ShiftLeaveRequest(BaseModel):
     shift_date: date
     slots: list[ShiftSlot]
     leave: Literal['病假'] | None = None   # None clears the mark
+
+
+class ShiftPreset(BaseModel):
+    start: str = Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")   # 'HH:MM'
+    end: str = Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+    name: str = Field(default="", max_length=10)               # optional label, e.g. 短早
+
+
+class ShiftPresetsRequest(BaseModel):
+    """The clinic's 常用班別, per 診. Saved whole: the list replaces what was there."""
+    presets: dict[ShiftSlot, list[ShiftPreset]]
 
 
 class CopyWeekRequest(BaseModel):
