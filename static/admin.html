@@ -2262,6 +2262,15 @@ select.lfi{-webkit-appearance:none;appearance:none;padding-right:30px;height:var
             </div>
             <div id="sal-part-sum" class="sal-part-sum"></div>
           </div>
+          <div class="sal-full-only sal-part-hours">
+            <div class="sal-field-row">
+              <label class="sal-inline-field">周六正常班
+                <input type="number" id="sal-sat-h" class="sal-num sal-num-w" min="0" max="12" step="0.5" placeholder="依排班表" oninput="recalcSalary()"> 小時
+              </label>
+              <span class="sal-hint">空白＝依排班表；正常班內算周六加班費，超過的部分算一般加班費</span>
+            </div>
+            <div id="sal-sat-sum" class="sal-part-sum"></div>
+          </div>
           <div id="sal-import-panel" class="sal-sub-panel" style="display:none">
             <div class="sal-field-row">
               <span class="sal-batch-lbl">護理師</span>
@@ -6318,6 +6327,10 @@ async function savePaySettings() {
 // part: same + isOt:bool
 let _salOtRows = [];
 let _salMode = 'full';  // 'full' or 'part'
+// 全職 周六: {date: {start, end, mins}} from her 排班表 slots that Saturday (病假 skipped).
+// null = an old slip saved before this existed → the fixed 4 h split it was paid with.
+let _salSatSched = {};
+const SAT_DEFAULT_MIN = 240;  // no 排班表 slot that Saturday → 08:30–12:30
 // 曠班 rows per tab: {date, start, end, slot?} — one row per missed 診
 const ABS_TABS = {
   'abs':       { ids: 'sal-abs',    person: 'sal-nurse',     recalc: () => recalcSalary(),   month: () => [_salYear, _salMon] },
@@ -6346,6 +6359,36 @@ function stepSalMonth(dir) {
   setEditingRecord(null);
   loadSalaryHistory();
   loadYearlySickDays();
+  loadSatSchedule();
+}
+
+// The nurse's Saturday 正常班 this month, from the 排班表. Only hours past it are 一般加班費.
+async function loadSatSchedule() {
+  const nurse = $('sal-nurse').value, month = salMonthStr();
+  _salSatSched = {};
+  if (nurse) {
+    try {
+      const { shifts } = await api(`/api/schedule/month?month=${month}`);
+      if ($('sal-nurse').value !== nurse || salMonthStr() !== month) return;  // changed while loading
+      shifts.filter(s => s.nurse === nurse && s.start_time && s.end_time && !s.leave && getDayInfo(s.shift_date).isSaturday)
+        .forEach(s => {
+          const d = _salSatSched[s.shift_date] || (_salSatSched[s.shift_date] = { start: s.start_time, end: s.end_time, mins: 0 });
+          if (s.start_time < d.start) d.start = s.start_time;
+          if (s.end_time > d.end) d.end = s.end_time;
+          d.mins += calcMinutes(s.start_time, s.end_time);
+        });
+    } catch (_) { Layout.showToast('排班表載入失敗，周六先以 4 小時計'); }
+  }
+  recalcSalary();
+}
+
+// Minutes of Saturday `date` that count as 周六加班費, and where that number came from.
+function satLimit(date) {
+  const manual = parseFloat(($('sal-sat-h') || {}).value);
+  if (manual >= 0) return { mins: manual * 60, src: `正常班 ${fmtH(manual)}h` };
+  if (!_salSatSched) return { mins: SAT_DEFAULT_MIN, src: '正常班 4h' };
+  const s = _salSatSched[date];
+  return s ? { mins: s.mins, src: `班到 ${s.end}` } : { mins: SAT_DEFAULT_MIN, src: '正常班 4h' };
 }
 
 // ── Salary row custom pickers ─────────────────────────────────────────────
@@ -6633,8 +6676,14 @@ document.addEventListener('change', e => {
     $('sal-agreed-h').value = localStorage.getItem('sal_agreed_h_' + e.target.value) || _clinicPay.part_hours || 4;
     renderOtRows();
     setEditingRecord(null);
+    $('sal-sat-h').value = localStorage.getItem('sal_sat_h_' + e.target.value) || '';
     loadSalaryHistory();
     loadYearlySickDays();
+    loadSatSchedule();
+  }
+  if (e.target.id === 'sal-sat-h') {
+    const nurse = $('sal-nurse').value;
+    if (nurse) localStorage.setItem('sal_sat_h_' + nurse, e.target.value);  // blank = back to 排班表
   }
 });
 
@@ -6644,6 +6693,7 @@ function setEditingRecord(id) {
   $('sal-new-btn').style.display = id ? '' : 'none';
   $('sal-save-btn').textContent = id ? '更新記錄' : '儲存薪資記錄';
   if (!id && _salPay !== _clinicPay) { _salPay = _clinicPay; recalcSalary(); }
+  if (!id && _salSatSched === null) loadSatSchedule();  // leaving an old slip: back to the 排班表
 }
 
 function newSalaryRecord() {
@@ -6676,6 +6726,8 @@ function _currentSalaryPayload() {
     sick_days:   parseFloat(($('sal-sick-days') || {}).value) || 0,
     ot_entries:  JSON.stringify({mode: _salMode, rows: _salOtRows, bonus: bonusCfg, extras: _salExtras,
                   agreed_hours: isPart ? salAgreedH() : 0,
+                  sat_sched: isPart ? {} : (_salSatSched || null),
+                  sat_h: isPart ? '' : $('sal-sat-h').value,
                   labor_ins: parseInt(($('sal-labor-ins')||{}).value)||0,
                   health_ins: parseInt(($('sal-health-ins')||{}).value)||0,
                   pension: parseInt(($('sal-pension')||{}).value)||0,
@@ -6731,6 +6783,8 @@ function loadSalaryRecord(record) {
   _salPay = parsed.pay || PAY_LEGACY;
   _salOtRows = Array.isArray(raw) ? raw : (raw.rows || []);
   $('sal-agreed-h').value = parsed.agreed_hours || '';
+  _salSatSched = parsed.sat_sched === undefined ? null : parsed.sat_sched;
+  $('sal-sat-h').value = parsed.sat_h ?? '';
   setSalMode(parsed.mode || 'full');
 
   // restore attendance checkbox
@@ -8272,7 +8326,9 @@ function recalcSalary() {
       ? [{limit: 2, mult: 1.34}, {limit: 8, mult: 1.67}, {limit: 12, mult: 2.67}]
       : [{limit: 2, mult: 1.34}, {limit: 4, mult: 1.67}];
 
-    const SAT_SAT_LIMIT = 4; // first 4h of Saturday → 周六加班費; beyond → 一般加班費
+    // Saturday: hours inside her 正常班 (排班表, or 周六正常班 typed in) → 周六加班費; past it → 一般加班費
+    const satLim = isSat ? satLimit(group[0].r.date) : null;
+    const SAT_SAT_LIMIT = isSat ? satLim.mins / 60 : 0;
 
     let cumH = 0;
     group.forEach(({r, i}) => {
@@ -8280,7 +8336,7 @@ function recalcSalary() {
       const tagEl = document.getElementById(`sal-ot-tag-${i}`);
       const resEl = document.getElementById(`sal-ot-result-${i}`);
       if (tagEl) {
-        tagEl.textContent = info.label + (isSat ? '（周六）' : info.cls === 'sunday' ? '（周日）' : '');
+        tagEl.textContent = info.label + (isSat ? `（${satLim.src}）` : info.cls === 'sunday' ? '（周日）' : '');
         tagEl.className = `sal-ot-tag ${info.cls}`;
       }
       if (mins <= 0) { if (resEl) resEl.textContent = ''; return; }
@@ -8318,6 +8374,14 @@ function recalcSalary() {
         resEl.textContent = `${(mins/60).toFixed(1)}h → ${fmtNT(Math.ceil(totalPay))} 元${note}`;
       }
     });
+  }
+  const satSum = $('sal-sat-sum');
+  if (satSum) {
+    const days = _salSatSched ? Object.keys(_salSatSched).sort() : [];
+    satSum.textContent = $('sal-sat-h').value !== '' ? ''
+      : !_salSatSched ? '這張是舊記錄，周六以 4 小時計'
+      : days.length ? '排班表周六：' + days.map(d => `${+d.slice(5,7)}/${+d.slice(8)} ${_salSatSched[d].start}–${_salSatSched[d].end}`).join('、')
+      : $('sal-nurse').value ? '排班表這個月沒有她的周六班，周六以 4 小時計' : '';
   }
   // satPay and otPay are already integer sums of per-entry ceiled values
   const floatPay = Math.max(0, _salPay.float_base - satPay);
