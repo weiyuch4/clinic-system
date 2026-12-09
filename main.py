@@ -452,19 +452,42 @@ def admin_update_settings(body: dict, admin: auth.CurrentUser = Depends(auth.req
                     date.fromisoformat(str(v))
                 except ValueError:
                     raise HTTPException(status_code=400, detail=f"{k} 必須為 YYYY-MM-DD 格式或 null")
-        elif k == "pay_part_ot_after_agreed":
-            if v not in (0, 1) or isinstance(v, bool):
-                raise HTTPException(status_code=400, detail=f"{k} 必須為 0 或 1")
-        elif k in contacts.CLINIC_SETTINGS_ZERO_OK:
-            if not isinstance(v, int) or isinstance(v, bool) or v < 0:
-                raise HTTPException(status_code=400, detail=f"{k} 必須為 0 或正整數")
-        elif not isinstance(v, int) or isinstance(v, bool) or v < 1:
-            raise HTTPException(status_code=400, detail=f"{k} 必須為正整數")
+        else:
+            _check_setting_value(k, v)
     try:
         return contacts.update_clinic_settings(body, admin.clinic_id)
     except Exception as exc:
         logger.exception("update_clinic_settings failed: %s", exc)
         raise HTTPException(status_code=500, detail=f"設定儲存失敗：{exc}")
+
+
+def _check_setting_value(k: str, v) -> None:
+    if k == "pay_part_ot_after_agreed":
+        if v not in (0, 1) or isinstance(v, bool):
+            raise HTTPException(status_code=400, detail=f"{k} 必須為 0 或 1")
+    elif k in contacts.CLINIC_SETTINGS_ZERO_OK:
+        if not isinstance(v, int) or isinstance(v, bool) or v < 0:
+            raise HTTPException(status_code=400, detail=f"{k} 必須為 0 或正整數")
+    elif not isinstance(v, int) or isinstance(v, bool) or v < 1:
+        raise HTTPException(status_code=400, detail=f"{k} 必須為正整數")
+
+
+@app.put("/api/admin/pay-overrides/{nurse}")
+def admin_set_pay_override(nurse: str, body: dict, admin: auth.CurrentUser = Depends(auth.require_admin)) -> dict:
+    """One nurse's own 薪資預設值 — only the amounts that differ from the clinic's. {} clears them."""
+    nurse = nurse.strip()
+    if not nurse:
+        raise HTTPException(status_code=400, detail="請選擇護理師")
+    unknown = set(body.keys()) - set(contacts.PAY_OVERRIDE_KEYS)
+    if unknown:
+        raise HTTPException(status_code=400, detail=f"不支援的設定項目: {', '.join(unknown)}")
+    for k, v in body.items():
+        _check_setting_value(k, v)
+    try:
+        return {"pay_overrides": contacts.set_pay_override(nurse, body, admin.clinic_id)}
+    except Exception:
+        logger.exception("set_pay_override failed for nurse=%s", nurse)
+        raise HTTPException(status_code=500, detail="個人薪資設定儲存失敗")
 
 
 @app.post("/api/admin/users/{user_id}/reactivate")
