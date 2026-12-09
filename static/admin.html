@@ -2341,7 +2341,7 @@ select.lfi{height:var(--ctl-h)}
                 <span id="sal-ins-sick-amt-wrap" style="display:none;align-items:center;gap:6px">
                   <input type="number" id="sal-ins-sick-amt" class="sal-num sal-num-w" min="0" step="1" value="0" oninput="saveInsSick();recalcSalary()"> 元
                 </span>
-                <span class="sls-hint">只在高於當月工資時採用（對勞工較有利）</span>
+                <span class="sls-hint">依法應以當月工資計；投保薪資較高時會多扣</span>
               </div>
               <div class="sal-calc" id="sal-sick-calc" style="display:none"></div>
             </div>
@@ -6300,15 +6300,16 @@ const payAttendance  = (p, sickDays) => sickDays > 0
 //   days 1–30 of the calendar year: 日工資 × ½ each; days past 30: 日工資 each (unpaid)
 //   勞保普通傷病給付 (optional, off by default): the employer only tops up to half pay,
 //   so the benefit (up to the half pay owed) comes off what the clinic pays.
-//   投保薪資 (optional, off by default): 日工資 = 勞健保投保薪資 ÷ 30 instead, but only when it is
-//   higher than the month's wages — paying more than the law requires is allowed, paying less is not.
+//   投保薪資 (optional, off by default, Jeff wants it for clinics who keep it simple at 42,000):
+//   日工資 = 投保薪資 ÷ 30 instead. When that is higher than the month's wages the deduction is bigger
+//   than the law's, so the breakdown shows the difference in amber (wageDeduct = the law's deduction).
 function sickCalc(p, sickDays, attendanceOn, priorDays = 0, liBenefit = 0, insWage = 0) {
   const attFull   = attendanceOn ? p.attendance : 0;
   const attPaid   = attendanceOn ? payAttendance(p, sickDays) : 0;
   const attDeduct = attFull - attPaid;
   const wageMonthly = p.base + attPaid + p.license + p.float_base;
   insWage         = Math.max(0, Math.round(insWage || 0));
-  const basis     = insWage > wageMonthly ? 'ins' : 'wage';
+  const basis     = insWage > 0 ? 'ins' : 'wage';
   const monthly   = basis === 'ins' ? insWage : wageMonthly;
   const daily     = monthly / 30;
   const halfDays  = Math.min(sickDays, Math.max(0, 30 - priorDays));
@@ -6316,9 +6317,12 @@ function sickCalc(p, sickDays, attendanceOn, priorDays = 0, liBenefit = 0, insWa
   const halfPay   = Math.round(daily * 0.5 * halfDays);
   liBenefit       = sickDays > 0 ? Math.max(0, Math.round(liBenefit || 0)) : 0;
   const liOffset  = Math.min(liBenefit, halfPay);
-  const deduct    = sickDays > 0 ? Math.round(daily * 0.5 * halfDays + daily * unpaidDays) + liOffset : 0;
+  const deductAt  = d => sickDays > 0
+    ? Math.round(d * 0.5 * halfDays + d * unpaidDays) + Math.min(liBenefit, Math.round(d * 0.5 * halfDays)) : 0;
+  const deduct    = deductAt(daily);
+  const wageDeduct = deductAt(wageMonthly / 30);
   return { sickDays, priorDays, attFull, attPaid, attDeduct, monthly, wageMonthly, insWage, basis, daily,
-           halfDays, unpaidDays, halfPay, liBenefit, liOffset, deduct };
+           halfDays, unpaidDays, halfPay, liBenefit, liOffset, deduct, wageDeduct };
 }
 const fmt2   = n => n.toLocaleString('zh-TW', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmtInt = n => Math.round(n).toLocaleString('zh-TW');
@@ -6345,9 +6349,8 @@ function sickCalcHtml(c, p) {
   if (p.float_base > 0) wageParts.push(`浮動獎金 ${fmtInt(p.float_base)}`);
   const wageSum = `（${wageParts.join(' ＋ ')}）= ${fmtInt(c.wageMonthly ?? c.monthly)}`;
   const dailyTxt = c.basis === 'ins'
-    ? `日工資：投保薪資 ${fmtInt(c.insWage)} ÷ 30 = <b>${fmt2(c.daily)}</b>（高於當月工資 ${wageSum}，對勞工較有利）`
-    : `日工資：${wageSum} ÷ 30 = <b>${fmt2(c.daily)}</b>`
-      + (c.insWage > 0 ? `（投保薪資 ${fmtInt(c.insWage)} 未高於當月工資，仍以當月工資計）` : '');
+    ? `日工資：投保薪資 ${fmtInt(c.insWage)} ÷ 30 = <b>${fmt2(c.daily)}</b>（當月工資 ${wageSum}）`
+    : `日工資：${wageSum} ÷ 30 = <b>${fmt2(c.daily)}</b>`;
   steps.push(`<div class="sc-step"><span class="sc-n">${c.attFull > 0 ? '②' : '①'}</span><span>${dailyTxt}</span></div>`);
   const calc = [];
   if (c.halfDays > 0)   calc.push(`${fmt2(c.daily)} × ½ × ${c.halfDays} 天`);
@@ -6359,9 +6362,11 @@ function sickCalcHtml(c, p) {
       + (c.liBenefit > c.halfPay ? '（給付已超過半薪，雇主不需補）' : '') + `</span></div>`);
     calc.push(`勞保已付 ${fmtInt(c.liOffset)}`);
   }
-  steps.push(`<div class="sc-step"><span class="sc-n">${num()}</span><span>病假扣款：${calc.join(' ＋ ')} = <b>${fmtInt(c.deduct)}</b>（四捨五入）</span></div>`);
+  const extra = c.basis === 'ins' && c.wageDeduct != null ? c.deduct - c.wageDeduct : 0;
+  steps.push(`<div class="sc-step"><span class="sc-n">${num()}</span><span>病假扣款：${calc.join(' ＋ ')} = <b>${fmtInt(c.deduct)}</b>（四捨五入）`
+    + (extra > 0 ? `　<span class="sc-warn">比依當月工資計算（${fmtInt(c.wageDeduct)}）多扣 ${fmtInt(extra)} 元</span>` : '') + `</span></div>`);
   steps.push(`<div class="sc-src">依據：勞工請假規則第4條（普通傷病假一年內30日以內工資折半）、第9條（115/1/1起全勤獎金依病假日數比例扣發）；${c.basis === 'ins'
-    ? '日工資依法以當月工資（含實發全勤、不含加班費）÷ 30 計；本單改以較高的投保薪資 ÷ 30 計，優於法令（勞基法第1條：雇主與勞工所訂勞動條件不得低於本法最低標準）。'
+    ? '日工資依法以當月工資（含實發全勤、不含加班費）÷ 30 計（勞動部問答範例）；本單改以投保薪資 ÷ 30 計。投保薪資高於當月工資時，扣款會比法定多，病假給付低於工資折半。'
     : '日工資以當月工資（含實發全勤、不含加班費）÷ 30，與勞動部問答範例相同。'}年度以1/1–12/31計。${c.liBenefit > 0 ? '領有勞保普通傷病給付者，雇主只需補足到工資半數（同第4條）。' : ''}</div>`);
   return steps.join('');
 }
