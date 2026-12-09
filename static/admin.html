@@ -2336,6 +2336,13 @@ select.lfi{height:var(--ctl-h)}
                 </span>
                 <span class="sls-hint">住院第4天起由勞保局給付；雇主只需補足到半薪</span>
               </div>
+              <div class="sal-li-sick" id="sal-ins-sick" style="display:none">
+                <label><input type="checkbox" id="sal-ins-sick-chk" onchange="toggleInsSick()"> 日工資改以投保薪資計</label>
+                <span id="sal-ins-sick-amt-wrap" style="display:none;align-items:center;gap:6px">
+                  <input type="number" id="sal-ins-sick-amt" class="sal-num sal-num-w" min="0" step="1" value="0" oninput="saveInsSick();recalcSalary()"> 元
+                </span>
+                <span class="sls-hint">只在高於當月工資時採用（對勞工較有利）</span>
+              </div>
               <div class="sal-calc" id="sal-sick-calc" style="display:none"></div>
             </div>
           </div>
@@ -6293,11 +6300,16 @@ const payAttendance  = (p, sickDays) => sickDays > 0
 //   days 1–30 of the calendar year: 日工資 × ½ each; days past 30: 日工資 each (unpaid)
 //   勞保普通傷病給付 (optional, off by default): the employer only tops up to half pay,
 //   so the benefit (up to the half pay owed) comes off what the clinic pays.
-function sickCalc(p, sickDays, attendanceOn, priorDays = 0, liBenefit = 0) {
+//   投保薪資 (optional, off by default): 日工資 = 勞健保投保薪資 ÷ 30 instead, but only when it is
+//   higher than the month's wages — paying more than the law requires is allowed, paying less is not.
+function sickCalc(p, sickDays, attendanceOn, priorDays = 0, liBenefit = 0, insWage = 0) {
   const attFull   = attendanceOn ? p.attendance : 0;
   const attPaid   = attendanceOn ? payAttendance(p, sickDays) : 0;
   const attDeduct = attFull - attPaid;
-  const monthly   = p.base + attPaid + p.license + p.float_base;
+  const wageMonthly = p.base + attPaid + p.license + p.float_base;
+  insWage         = Math.max(0, Math.round(insWage || 0));
+  const basis     = insWage > wageMonthly ? 'ins' : 'wage';
+  const monthly   = basis === 'ins' ? insWage : wageMonthly;
   const daily     = monthly / 30;
   const halfDays  = Math.min(sickDays, Math.max(0, 30 - priorDays));
   const unpaidDays = sickDays - halfDays;
@@ -6305,8 +6317,8 @@ function sickCalc(p, sickDays, attendanceOn, priorDays = 0, liBenefit = 0) {
   liBenefit       = sickDays > 0 ? Math.max(0, Math.round(liBenefit || 0)) : 0;
   const liOffset  = Math.min(liBenefit, halfPay);
   const deduct    = sickDays > 0 ? Math.round(daily * 0.5 * halfDays + daily * unpaidDays) + liOffset : 0;
-  return { sickDays, priorDays, attFull, attPaid, attDeduct, monthly, daily, halfDays, unpaidDays,
-           halfPay, liBenefit, liOffset, deduct };
+  return { sickDays, priorDays, attFull, attPaid, attDeduct, monthly, wageMonthly, insWage, basis, daily,
+           halfDays, unpaidDays, halfPay, liBenefit, liOffset, deduct };
 }
 const fmt2   = n => n.toLocaleString('zh-TW', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmtInt = n => Math.round(n).toLocaleString('zh-TW');
@@ -6316,7 +6328,7 @@ function sickCalcFormula(c) {
   if (c.halfDays > 0)   parts.push(`${fmt2(c.daily)} × ½ × ${c.halfDays} 天`);
   if (c.unpaidDays > 0) parts.push(`${fmt2(c.daily)} × ${c.unpaidDays} 天（超過30天不支薪）`);
   if (c.liOffset > 0)   parts.push(`勞保已給付 ${fmtInt(c.liOffset)}（雇主補足半薪差額 ${fmtInt(c.halfPay - c.liOffset)}）`);
-  return '日工資 ' + parts.join(' ＋ ');
+  return '日工資' + (c.basis === 'ins' ? '（投保薪資）' : '') + ' ' + parts.join(' ＋ ');
 }
 // The full step-by-step breakdown shown under 病假扣款.
 function sickCalcHtml(c, p) {
@@ -6331,7 +6343,12 @@ function sickCalcHtml(c, p) {
   if (c.attPaid > 0)   wageParts.push(`全勤 ${fmtInt(c.attPaid)}`);
   if (p.license > 0)   wageParts.push(`執照費 ${fmtInt(p.license)}`);
   if (p.float_base > 0) wageParts.push(`浮動獎金 ${fmtInt(p.float_base)}`);
-  steps.push(`<div class="sc-step"><span class="sc-n">${c.attFull > 0 ? '②' : '①'}</span><span>日工資：（${wageParts.join(' ＋ ')}）= ${fmtInt(c.monthly)} ÷ 30 = <b>${fmt2(c.daily)}</b></span></div>`);
+  const wageSum = `（${wageParts.join(' ＋ ')}）= ${fmtInt(c.wageMonthly ?? c.monthly)}`;
+  const dailyTxt = c.basis === 'ins'
+    ? `日工資：投保薪資 ${fmtInt(c.insWage)} ÷ 30 = <b>${fmt2(c.daily)}</b>（高於當月工資 ${wageSum}，對勞工較有利）`
+    : `日工資：${wageSum} ÷ 30 = <b>${fmt2(c.daily)}</b>`
+      + (c.insWage > 0 ? `（投保薪資 ${fmtInt(c.insWage)} 未高於當月工資，仍以當月工資計）` : '');
+  steps.push(`<div class="sc-step"><span class="sc-n">${c.attFull > 0 ? '②' : '①'}</span><span>${dailyTxt}</span></div>`);
   const calc = [];
   if (c.halfDays > 0)   calc.push(`${fmt2(c.daily)} × ½ × ${c.halfDays} 天`);
   if (c.unpaidDays > 0) calc.push(`${fmt2(c.daily)} × ${c.unpaidDays} 天`);
@@ -6343,7 +6360,9 @@ function sickCalcHtml(c, p) {
     calc.push(`勞保已付 ${fmtInt(c.liOffset)}`);
   }
   steps.push(`<div class="sc-step"><span class="sc-n">${num()}</span><span>病假扣款：${calc.join(' ＋ ')} = <b>${fmtInt(c.deduct)}</b>（四捨五入）</span></div>`);
-  steps.push(`<div class="sc-src">依據：勞工請假規則第4條（普通傷病假一年內30日以內工資折半）、第9條（115/1/1起全勤獎金依病假日數比例扣發）；日工資以當月工資（含實發全勤、不含加班費）÷ 30，與勞動部問答範例相同。年度以1/1–12/31計。${c.liBenefit > 0 ? '領有勞保普通傷病給付者，雇主只需補足到工資半數（同第4條）。' : ''}</div>`);
+  steps.push(`<div class="sc-src">依據：勞工請假規則第4條（普通傷病假一年內30日以內工資折半）、第9條（115/1/1起全勤獎金依病假日數比例扣發）；${c.basis === 'ins'
+    ? '日工資依法以當月工資（含實發全勤、不含加班費）÷ 30 計；本單改以較高的投保薪資 ÷ 30 計，優於法令（勞基法第1條：雇主與勞工所訂勞動條件不得低於本法最低標準）。'
+    : '日工資以當月工資（含實發全勤、不含加班費）÷ 30，與勞動部問答範例相同。'}年度以1/1–12/31計。${c.liBenefit > 0 ? '領有勞保普通傷病給付者，雇主只需補足到工資半數（同第4條）。' : ''}</div>`);
   return steps.join('');
 }
 
@@ -6616,7 +6635,8 @@ function salBlankRecord(keepStanding) {
     ...prev, mode: _salMode, rows: [], extras: [], pay: payFor(nurse),
     bonus: { mode: 'fixed', scores: BONUS_CATS.map(() => 100), start: `${m}-01`, end: `${m}-${String(new Date(y, mo, 0).getDate()).padStart(2, '0')}` },
     agreed_hours: localStorage.getItem('sal_agreed_h_' + nurse) || payFor(nurse).part_hours || 4,
-    sat_h: localStorage.getItem('sal_sat_h_' + nurse) || '' }) };
+    sat_h: localStorage.getItem('sal_sat_h_' + nurse) || '',
+    sick_ins: parseInt(localStorage.getItem('sal_sick_ins_' + nurse)) || 0 }) };
 }
 async function salEnter(keepStanding) {
   if (_salKey) _salDrafts[_salKey] = { ..._currentSalaryPayload(), id: _salEditingId };
@@ -6756,6 +6776,29 @@ function toggleLiSick(on) {
   recalcSalary();
 }
 
+// 投保薪資 as the 日工資 base — off unless ticked; remembered per nurse (her 投保薪資 rarely changes).
+function toggleInsSick(on) {
+  const chk = $('sal-ins-sick-chk');
+  if (typeof on === 'boolean') chk.checked = on;
+  $('sal-ins-sick-amt-wrap').style.display = chk.checked ? 'inline-flex' : 'none';
+  if (chk.checked && !(parseInt($('sal-ins-sick-amt').value) > 0)) $('sal-ins-sick-amt').focus();
+  if (typeof on !== 'boolean') saveInsSick();
+  recalcSalary();
+}
+const salInsWage = () => ($('sal-ins-sick-chk') || {}).checked ? (parseInt(($('sal-ins-sick-amt') || {}).value) || 0) : 0;
+function saveInsSick() {
+  const nurse = $('sal-nurse').value, v = salInsWage();
+  if (!nurse) return;
+  if (v > 0) localStorage.setItem('sal_sick_ins_' + nurse, v); else localStorage.removeItem('sal_sick_ins_' + nurse);
+}
+function setInsSick(v) {
+  v = parseInt(v) || 0;
+  if (!$('sal-ins-sick-chk')) return;
+  $('sal-ins-sick-chk').checked = v > 0;
+  $('sal-ins-sick-amt').value = v;
+  $('sal-ins-sick-amt-wrap').style.display = v > 0 ? 'inline-flex' : 'none';
+}
+
 // 病假 days already on saved slips earlier this year — the 30-day half-pay limit counts from 1/1.
 let _sickPriorDays = 0;
 let _salSick = null;
@@ -6890,6 +6933,7 @@ function _currentSalaryPayload() {
                   pension: parseInt(($('sal-pension')||{}).value)||0,
                   unworked_days: parseInt(($('sal-unworked-days')||{}).value)||0,
                   sick: (!isPart && _salSick && _salSick.sickDays > 0) ? _salSick : null,
+                  sick_ins: isPart ? 0 : salInsWage(),
                   abs_rows: isPart ? [] : _absRows['abs'],
                   abs: (!isPart && _salAbs.hours > 0) ? _salAbs : null,
                   garn: _salGarn,
@@ -6976,6 +7020,7 @@ function loadSalaryRecord(record) {
     $('sal-li-sick-amt').value = liSaved;
     $('sal-li-sick-amt-wrap').style.display = liSaved > 0 ? 'inline-flex' : 'none';
   }
+  setInsSick(parsed.sick_ins ?? (parsed.sick && parsed.sick.insWage) ?? 0);
 
   // restore insurance deductions
   if ($('sal-labor-ins'))  $('sal-labor-ins').value  = parsed.labor_ins  || 0;
@@ -8546,8 +8591,9 @@ function recalcSalary() {
   // 病假扣款 — see sickCalc for the rule; the breakdown box shows every step
   const liOn = ($('sal-li-sick-chk') || {}).checked;
   _salSick = sickCalc(_salPay, _sickDays, hasAttendance, _sickPriorDays,
-                      liOn ? (parseInt(($('sal-li-sick-amt') || {}).value) || 0) : 0);
+                      liOn ? (parseInt(($('sal-li-sick-amt') || {}).value) || 0) : 0, salInsWage());
   if ($('sal-li-sick')) $('sal-li-sick').style.display = _sickDays > 0 ? '' : 'none';
+  if ($('sal-ins-sick')) $('sal-ins-sick').style.display = _sickDays > 0 ? '' : 'none';
   const sickDeduct = _salSick.deduct;
   const sickRow = $('sal-sick-row');
   if (sickRow) sickRow.style.display = sickDeduct > 0 ? '' : 'none';
@@ -8654,7 +8700,7 @@ function printPaySlip() {
       ${_salExtras.filter(e=>e.amount>0).map(e=>`<tr><td>${esc(e.name||'其他獎金')}</td><td>NT$ ${Math.abs(e.amount).toLocaleString('zh-TW')}</td></tr>`).join('')}
       ${_salExtras.filter(e=>e.amount<0).map(e=>`<tr style="color:#dc2626"><td>${esc(e.name||'其他扣款')}</td><td>−NT$ ${Math.abs(e.amount).toLocaleString('zh-TW')}</td></tr>`).join('')}
       ${sickDays > 0 ? `<tr style="color:#dc2626"><td>病假扣款（${sickDays} 天）</td><td>−NT$ ${sickDeductAmt.toLocaleString('zh-TW')}</td></tr>` : ''}
-      ${sickDays > 0 && _salSick ? `<tr><td colspan="2" style="font-size:11px;color:#666;padding-top:0">${sickCalcFormula(_salSick)}（勞工請假規則第4條：30日內工資折半；日工資＝當月工資 ÷ 30）</td></tr>` : ''}
+      ${sickDays > 0 && _salSick ? `<tr><td colspan="2" style="font-size:11px;color:#666;padding-top:0">${sickCalcFormula(_salSick)}（勞工請假規則第4條：30日內工資折半；日工資＝${_salSick.basis === 'ins' ? '投保薪資' : '當月工資'} ÷ 30）</td></tr>` : ''}
       ${_salAbs.deduct > 0 ? `<tr style="color:#dc2626"><td>曠班扣款</td><td>−NT$ ${_salAbs.deduct.toLocaleString('zh-TW')}</td></tr>
         <tr><td colspan="2" style="font-size:11px;color:#666;padding-top:0">${absCalcFormula(_salAbs)}（時薪＝當月工資 ÷ 30 ÷ 8，只扣未出勤時數）</td></tr>` : ''}
       ${laborInsAmt > 0 ? `<tr style="color:#dc2626"><td>勞保自付額</td><td>−NT$ ${laborInsAmt.toLocaleString('zh-TW')}</td></tr>` : ''}
