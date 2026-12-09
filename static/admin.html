@@ -6326,14 +6326,6 @@ function sickCalc(p, sickDays, attendanceOn, priorDays = 0, liBenefit = 0, insWa
 }
 const fmt2   = n => n.toLocaleString('zh-TW', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmtInt = n => Math.round(n).toLocaleString('zh-TW');
-// One line of the 病假扣款 formula, for slips: 「日工資 1,428.33 × ½ × 1.5 天」
-function sickCalcFormula(c) {
-  const parts = [];
-  if (c.halfDays > 0)   parts.push(`${fmt2(c.daily)} × ½ × ${c.halfDays} 天`);
-  if (c.unpaidDays > 0) parts.push(`${fmt2(c.daily)} × ${c.unpaidDays} 天（超過30天不支薪）`);
-  if (c.liOffset > 0)   parts.push(`勞保已給付 ${fmtInt(c.liOffset)}（雇主補足半薪差額 ${fmtInt(c.halfPay - c.liOffset)}）`);
-  return '日工資' + (c.basis === 'ins' ? '（投保薪資）' : '') + ' ' + parts.join(' ＋ ');
-}
 // The full step-by-step breakdown shown under 病假扣款.
 function sickCalcHtml(c, p) {
   const yearTo = c.priorDays + c.sickDays;
@@ -7894,8 +7886,7 @@ function _buildNurseSlipItems(parsed, rec) {
   if (!isPart && sickDays > 0) {
     const sc = parsed.sick;
     const sd = sc ? sc.deduct : Math.round(payFullMonthly(pay) / daysInMonth * sickDays * 0.5);
-    if (sd > 0) items.push({ label: `病假扣款 (${sickDays}天)`, amount: -sd, red: true });
-    if (sc && sd > 0) items.push({ label: '　計算', display: sickCalcFormula(sc) });
+    if (sd > 0) items.push({ label: '病假扣款', amount: -sd, red: true });  // Jeff: no day count or formula on the slip
   }
   if (!isPart && parsed.abs) {
     items.push({ label: '曠班扣款', amount: -parsed.abs.deduct, red: true });
@@ -8704,8 +8695,7 @@ function printPaySlip() {
       ${parseInt(ot.replace(/,/g,'')) > 0 ? `<tr><td>加班費</td><td>${fmt(ot)}</td></tr>` : ''}
       ${_salExtras.filter(e=>e.amount>0).map(e=>`<tr><td>${esc(e.name||'其他獎金')}</td><td>NT$ ${Math.abs(e.amount).toLocaleString('zh-TW')}</td></tr>`).join('')}
       ${_salExtras.filter(e=>e.amount<0).map(e=>`<tr style="color:#dc2626"><td>${esc(e.name||'其他扣款')}</td><td>−NT$ ${Math.abs(e.amount).toLocaleString('zh-TW')}</td></tr>`).join('')}
-      ${sickDays > 0 ? `<tr style="color:#dc2626"><td>病假扣款（${sickDays} 天）</td><td>−NT$ ${sickDeductAmt.toLocaleString('zh-TW')}</td></tr>` : ''}
-      ${sickDays > 0 && _salSick ? `<tr><td colspan="2" style="font-size:11px;color:#666;padding-top:0">${sickCalcFormula(_salSick)}（勞工請假規則第4條：30日內工資折半；日工資＝${_salSick.basis === 'ins' ? '投保薪資' : '當月工資'} ÷ 30）</td></tr>` : ''}
+      ${sickDays > 0 ? `<tr style="color:#dc2626"><td>病假扣款</td><td>−NT$ ${sickDeductAmt.toLocaleString('zh-TW')}</td></tr>` : ''}
       ${_salAbs.deduct > 0 ? `<tr style="color:#dc2626"><td>曠班扣款</td><td>−NT$ ${_salAbs.deduct.toLocaleString('zh-TW')}</td></tr>
         <tr><td colspan="2" style="font-size:11px;color:#666;padding-top:0">${absCalcFormula(_salAbs)}（時薪＝當月工資 ÷ 30 ÷ 8，只扣未出勤時數）</td></tr>` : ''}
       ${laborInsAmt > 0 ? `<tr style="color:#dc2626"><td>勞保自付額</td><td>−NT$ ${laborInsAmt.toLocaleString('zh-TW')}</td></tr>` : ''}
@@ -8727,29 +8717,35 @@ function printPaySlip() {
 <title>薪資條 ${nurse} ${monthLabel}</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
-  body { font-family:system-ui,-apple-system,'Microsoft JhengHei',sans-serif; padding:40px 48px; color:#111; font-size:14px; }
+  body { font-family:system-ui,-apple-system,'Microsoft JhengHei',sans-serif; color:#111; font-size:14px; }
+  /* Two copies on one A4 (Jeff): each copy is half the page, cut along the dashed line */
+  .copy { position:relative; height:148.5mm; padding:12mm 18mm 8mm; overflow:hidden; }
+  .copy + .copy { border-top:1px dashed #999; }
+  .copy-in { transform-origin:top left; }
+  .copy-tag { position:absolute; top:5mm; right:18mm; font-size:10px; color:#888; }
   h1 { font-size:20px; font-weight:600; text-align:center; letter-spacing:.08em; margin-bottom:6px; }
-  .sub { text-align:center; font-size:12px; color:#666; margin-bottom:28px; letter-spacing:.04em; }
-  .meta { display:flex; gap:32px; margin-bottom:20px; padding-bottom:12px; border-bottom:2px solid #111; }
+  .sub { text-align:center; font-size:12px; color:#666; margin-bottom:14px; letter-spacing:.04em; }
+  .meta { display:flex; gap:32px; margin-bottom:10px; padding-bottom:12px; border-bottom:2px solid #111; }
   .meta-item { display:flex; flex-direction:column; gap:2px; }
   .meta-lbl { font-size:10px; color:#666; }
   .meta-val { font-size:15px; font-weight:600; }
   table { width:100%; border-collapse:collapse; }
-  td { padding:9px 0; border-bottom:1px solid #e5e7eb; }
+  td { padding:6px 0; border-bottom:1px solid #e5e7eb; }
   td:last-child { text-align:right; font-variant-numeric:tabular-nums; font-weight:600; }
   .total-row td { padding-top:14px; border-bottom:none; font-size:16px; font-weight:600; border-top:2px solid #111; }
-  .sigs { display:flex; gap:48px; margin-top:52px; }
+  .sigs { display:flex; gap:48px; margin-top:24px; }
   .sig { flex:1; }
   .sig-line { border-bottom:1px solid #555; height:36px; margin-bottom:8px; }
   .sig-lbl { font-size:11px; color:#666; text-align:center; }
-  @page { size: A5 portrait; margin: 0; }
+  @page { size: A4 portrait; margin: 0; }
   @media print {
     html { background:#fff; }
-    body { padding:14mm 16mm; max-width:100%; }
+    body { width:210mm; }
     button { display:none; }
   }
 </style>
 </head><body>
+${['護理師收執', '診所存查'].map(tag => `<div class="copy"><span class="copy-tag">${tag}</span><div class="copy-in">
 <h1>薪資條</h1>
 <div class="sub">本薪資條僅供個人核對使用</div>
 <div class="meta">
@@ -8764,14 +8760,21 @@ function printPaySlip() {
   <div class="sig"><div class="sig-line"></div><div class="sig-lbl">主管簽名</div></div>
   <div class="sig"><div class="sig-line"></div><div class="sig-lbl">護理師簽名</div></div>
 </div>
+</div></div>`).join('')}
 <script>window.onload = function() {
-  var b = document.body, h = b.scrollHeight, max = 688;
-  if (h > max) { b.style.zoom = (max / h).toFixed(4); }
+  // shrink a copy that doesn't fit its half page, so both always fit on one A4
+  document.querySelectorAll('.copy').forEach(function(c) {
+    var inner = c.querySelector('.copy-in'), cs = getComputedStyle(c);
+    var room = c.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    var roomW = c.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    var h = inner.scrollHeight;
+    if (h > room) { var k = room / h; inner.style.transform = 'scale(' + k.toFixed(4) + ')'; inner.style.width = (roomW / k) + 'px'; }
+  });
   window.print();
 };<\/script>
 </body></html>`;
 
-  const w = window.open('', '_blank', 'width=560,height=820');
+  const w = window.open('', '_blank', 'width=820,height=1000');
   if (!w) { alert('請允許彈出視窗（pop-up），再點一次列印'); return; }
   w.document.write(html);
   w.document.close();
