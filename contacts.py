@@ -494,11 +494,12 @@ CLINIC_SETTINGS_DEFAULTS: dict = {
     "pay_float_base":             7500,
     "pay_part_rate":              250,  # part-time hourly rate
     "pay_part_hours":             4,    # 兼職 agreed hours per day, default for a nurse's first slip
+    "pay_ot_base":                0,    # fixed monthly amount for the overtime rate (0 = base+全勤+執照+浮動); never lowers the rate
     "pay_part_ot_after_agreed":   1,    # 1: 兼職 overtime starts past her agreed hours (better than the law); 0: past 8 h a day (勞基法 §24 minimum)
 }
 
 # Settings that may be 0 (an allowance the clinic doesn't pay); all other ints must be ≥ 1.
-CLINIC_SETTINGS_ZERO_OK = {"pay_license", "pay_attendance", "pay_float_base", "pay_part_ot_after_agreed"}
+CLINIC_SETTINGS_ZERO_OK = {"pay_license", "pay_attendance", "pay_float_base", "pay_part_ot_after_agreed", "pay_ot_base"}
 
 _CREATE_SYNCED_PRESCRIPTIONS = """
     CREATE TABLE IF NOT EXISTS synced_prescriptions (
@@ -3407,7 +3408,7 @@ def update_clinic_settings(updates: dict, clinic_id: int = 1) -> dict:
 # Per-nurse 薪資預設值: {nurse: {setting key: amount}} holding only the amounts that differ for her;
 # every other amount follows the clinic's pay_* settings.
 PAY_OVERRIDE_KEYS = ("pay_base", "pay_license", "pay_attendance", "pay_float_base",
-                     "pay_part_rate", "pay_part_hours", "pay_part_ot_after_agreed")
+                     "pay_part_rate", "pay_part_hours", "pay_part_ot_after_agreed", "pay_ot_base")
 
 
 def get_pay_overrides(clinic_id: int = 1) -> dict[str, dict]:
