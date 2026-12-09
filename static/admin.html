@@ -8717,29 +8717,35 @@ function printPaySlip() {
 <title>薪資條 ${nurse} ${monthLabel}</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
-  body { font-family:system-ui,-apple-system,'Microsoft JhengHei',sans-serif; padding:40px 48px; color:#111; font-size:14px; }
+  body { font-family:system-ui,-apple-system,'Microsoft JhengHei',sans-serif; color:#111; font-size:14px; }
+  /* Two copies on one A4 (Jeff): each copy is half the page, cut along the dashed line */
+  .copy { position:relative; height:148.5mm; padding:12mm 18mm 8mm; overflow:hidden; }
+  .copy + .copy { border-top:1px dashed #999; }
+  .copy-in { transform-origin:top left; }
+  .copy-tag { position:absolute; top:5mm; right:18mm; font-size:10px; color:#888; }
   h1 { font-size:20px; font-weight:600; text-align:center; letter-spacing:.08em; margin-bottom:6px; }
-  .sub { text-align:center; font-size:12px; color:#666; margin-bottom:28px; letter-spacing:.04em; }
-  .meta { display:flex; gap:32px; margin-bottom:20px; padding-bottom:12px; border-bottom:2px solid #111; }
+  .sub { text-align:center; font-size:12px; color:#666; margin-bottom:14px; letter-spacing:.04em; }
+  .meta { display:flex; gap:32px; margin-bottom:10px; padding-bottom:12px; border-bottom:2px solid #111; }
   .meta-item { display:flex; flex-direction:column; gap:2px; }
   .meta-lbl { font-size:10px; color:#666; }
   .meta-val { font-size:15px; font-weight:600; }
   table { width:100%; border-collapse:collapse; }
-  td { padding:9px 0; border-bottom:1px solid #e5e7eb; }
+  td { padding:6px 0; border-bottom:1px solid #e5e7eb; }
   td:last-child { text-align:right; font-variant-numeric:tabular-nums; font-weight:600; }
   .total-row td { padding-top:14px; border-bottom:none; font-size:16px; font-weight:600; border-top:2px solid #111; }
-  .sigs { display:flex; gap:48px; margin-top:52px; }
+  .sigs { display:flex; gap:48px; margin-top:24px; }
   .sig { flex:1; }
   .sig-line { border-bottom:1px solid #555; height:36px; margin-bottom:8px; }
   .sig-lbl { font-size:11px; color:#666; text-align:center; }
-  @page { size: A5 portrait; margin: 0; }
+  @page { size: A4 portrait; margin: 0; }
   @media print {
     html { background:#fff; }
-    body { padding:14mm 16mm; max-width:100%; }
+    body { width:210mm; }
     button { display:none; }
   }
 </style>
 </head><body>
+${['護理師收執', '診所存查'].map(tag => `<div class="copy"><span class="copy-tag">${tag}</span><div class="copy-in">
 <h1>薪資條</h1>
 <div class="sub">本薪資條僅供個人核對使用</div>
 <div class="meta">
@@ -8754,14 +8760,21 @@ function printPaySlip() {
   <div class="sig"><div class="sig-line"></div><div class="sig-lbl">主管簽名</div></div>
   <div class="sig"><div class="sig-line"></div><div class="sig-lbl">護理師簽名</div></div>
 </div>
+</div></div>`).join('')}
 <script>window.onload = function() {
-  var b = document.body, h = b.scrollHeight, max = 688;
-  if (h > max) { b.style.zoom = (max / h).toFixed(4); }
+  // shrink a copy that doesn't fit its half page, so both always fit on one A4
+  document.querySelectorAll('.copy').forEach(function(c) {
+    var inner = c.querySelector('.copy-in'), cs = getComputedStyle(c);
+    var room = c.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    var roomW = c.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    var h = inner.scrollHeight;
+    if (h > room) { var k = room / h; inner.style.transform = 'scale(' + k.toFixed(4) + ')'; inner.style.width = (roomW / k) + 'px'; }
+  });
   window.print();
 };<\/script>
 </body></html>`;
 
-  const w = window.open('', '_blank', 'width=560,height=820');
+  const w = window.open('', '_blank', 'width=820,height=1000');
   if (!w) { alert('請允許彈出視窗（pop-up），再點一次列印'); return; }
   w.document.write(html);
   w.document.close();
