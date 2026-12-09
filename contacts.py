@@ -494,7 +494,7 @@ CLINIC_SETTINGS_DEFAULTS: dict = {
     "pay_float_base":             7500,
     "pay_part_rate":              250,  # part-time hourly rate
     "pay_part_hours":             4,    # 兼職 agreed hours per day, default for a nurse's first slip
-    "pay_ot_base":                0,    # fixed monthly amount for the overtime rate (0 = base+全勤+執照+浮動); never lowers the rate
+    "pay_ot_base":                0,    # fixed overtime 時薪 (<1000) or monthly amount ÷ 240 (>=1000); 0 = off; never lowers the rate
     "pay_part_ot_after_agreed":   1,    # 1: 兼職 overtime starts past her agreed hours (better than the law); 0: past 8 h a day (勞基法 §24 minimum)
 }
 
