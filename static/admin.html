@@ -1280,6 +1280,7 @@ tbody tr:last-child td { border-bottom: none; }
 .sal-calc b { color: var(--text-1); font-weight: 600; }
 .sal-calc .sc-warn { color: var(--red); font-weight: 600; }
 .sal-calc .sc-src { margin-top: 6px; font-size: 11.5px; color: var(--text-3); }
+.pay-clinic { margin-left: 6px; font-size: 11.5px; color: var(--text-3); font-weight: 400; }
 .sal-li-sick { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; font-size: 12.5px; color: var(--text-2); }
 .sal-li-sick label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 .sal-li-sick .sls-hint { font-size: 11.5px; color: var(--text-3); }
@@ -3618,14 +3619,16 @@ select.lfi{height:var(--ctl-h)}
 <div id="pay-modal-overlay" class="modal-overlay" onclick="if(event.target===this)closePaySettings()">
   <div class="modal" style="width:min(440px,94vw)">
     <div class="modal-title" style="margin-bottom:6px">薪資預設值</div>
-    <div style="font-size:13px;color:var(--text-3);margin-bottom:16px">新計算的薪資使用這些金額。已儲存的薪資單維持當時的金額，不會改變。藥師的薪資單可個別調整。</div>
-    <div class="field"><label class="field-label" for="pay-base">底薪（元）</label><input id="pay-base" class="lfi" type="number" min="1" step="1" oninput="updatePayDerived()"></div>
-    <div class="field"><label class="field-label" for="pay-attendance">全勤獎金（元）</label><input id="pay-attendance" class="lfi" type="number" min="0" step="1" oninput="updatePayDerived()"></div>
-    <div class="field"><label class="field-label" for="pay-license">執照津貼（元）</label><input id="pay-license" class="lfi" type="number" min="0" step="1" oninput="updatePayDerived()"></div>
-    <div class="field"><label class="field-label" for="pay-float_base">浮動獎金基數（元，扣除周六加班費後發放）</label><input id="pay-float_base" class="lfi" type="number" min="0" step="1" oninput="updatePayDerived()"></div>
-    <div class="field"><label class="field-label" for="pay-part_rate">兼職時薪（元/h）</label><input id="pay-part_rate" class="lfi" type="number" min="1" step="1" oninput="updatePayDerived()"></div>
-    <div class="field"><label class="field-label" for="pay-part_hours">兼職約定每日工時（小時，新護理師的預設值）</label><input id="pay-part_hours" class="lfi" type="number" min="1" max="12" step="1" oninput="updatePayDerived()"></div>
-    <div class="field"><label class="field-label" for="pay-part_ot_after_agreed">兼職加班從何時起算</label>
+    <div class="field"><label class="field-label" for="pay-who">套用對象</label>
+      <select id="pay-who" class="lfi" onchange="fillPaySettings()"><option value="">全診所</option></select></div>
+    <div id="pay-intro" style="font-size:13px;color:var(--text-3);margin-bottom:16px"></div>
+    <div class="field"><label class="field-label" for="pay-base">底薪（元）<span class="pay-clinic" id="pay-clinic-base"></span></label><input id="pay-base" class="lfi" type="number" min="1" step="1" oninput="updatePayDerived()"></div>
+    <div class="field"><label class="field-label" for="pay-attendance">全勤獎金（元）<span class="pay-clinic" id="pay-clinic-attendance"></span></label><input id="pay-attendance" class="lfi" type="number" min="0" step="1" oninput="updatePayDerived()"></div>
+    <div class="field"><label class="field-label" for="pay-license">執照津貼（元）<span class="pay-clinic" id="pay-clinic-license"></span></label><input id="pay-license" class="lfi" type="number" min="0" step="1" oninput="updatePayDerived()"></div>
+    <div class="field"><label class="field-label" for="pay-float_base">浮動獎金基數（元，扣除周六加班費後發放）<span class="pay-clinic" id="pay-clinic-float_base"></span></label><input id="pay-float_base" class="lfi" type="number" min="0" step="1" oninput="updatePayDerived()"></div>
+    <div class="field"><label class="field-label" for="pay-part_rate">兼職時薪（元/h）<span class="pay-clinic" id="pay-clinic-part_rate"></span></label><input id="pay-part_rate" class="lfi" type="number" min="1" step="1" oninput="updatePayDerived()"></div>
+    <div class="field"><label class="field-label" for="pay-part_hours">兼職約定每日工時（小時，新護理師的預設值）<span class="pay-clinic" id="pay-clinic-part_hours"></span></label><input id="pay-part_hours" class="lfi" type="number" min="1" max="12" step="1" oninput="updatePayDerived()"></div>
+    <div class="field"><label class="field-label" for="pay-part_ot_after_agreed">兼職加班從何時起算<span class="pay-clinic" id="pay-clinic-part_ot_after_agreed"></span></label>
       <select id="pay-part_ot_after_agreed" class="lfi" onchange="updatePayDerived()">
         <option value="1">超過約定每日工時就算加班（比法律優待）</option>
         <option value="0">超過每日 8 小時才算加班（勞基法最低標準）</option>
@@ -3633,6 +3636,7 @@ select.lfi{height:var(--ctl-h)}
     <div id="pay-derived" style="font-size:12px;color:var(--text-2);line-height:1.6"></div>
     <div id="pay-err" style="display:none;color:var(--red);font-size:12px;margin-top:8px"></div>
     <div class="modal-actions">
+      <button class="btn-sm" id="pay-reset-btn" style="display:none;margin-right:auto" onclick="resetPayOverride()">恢復全診所金額</button>
       <button class="btn-sm" onclick="closePaySettings()">取消</button>
       <button class="btn-sm primary" id="pay-save-btn" onclick="savePaySettings()">儲存</button>
     </div>
@@ -6433,7 +6437,25 @@ async function loadClinicPay() {
     _clinicPay = { base: s.pay_base, license: s.pay_license, attendance: s.pay_attendance,
                    float_base: s.pay_float_base, part_rate: s.pay_part_rate,
                    part_hours: s.pay_part_hours, part_ot_after_agreed: s.pay_part_ot_after_agreed };
+    _payOverrides = {};
+    Object.entries(s.pay_overrides || {}).forEach(([n, o]) => { _payOverrides[n] = payFromSettings(o); });
   } catch (_) {}
+}
+// Per-nurse 薪資預設值: only the amounts that differ from the clinic's are stored for her,
+// so a later clinic-wide change still reaches every amount she doesn't override.
+let _payOverrides = {};  // {nurse: {base: 32000, ...}} in PAY_FIELDS keys
+const payFromSettings = o => {
+  const p = {};
+  PAY_FIELDS.forEach(([k, key]) => { if (o[key] != null) p[k] = o[key]; });
+  return p;
+};
+const payFor = nurse => (nurse && _payOverrides[nurse]) ? { ..._clinicPay, ..._payOverrides[nurse] } : _clinicPay;
+const salPayFor = () => payFor($('sal-nurse').value);
+// Use the current nurse's amounts on an unsaved slip (saved slips keep the amounts they were saved with).
+function salUseCurrentPay() {
+  if (_salEditingId) return;
+  const p = salPayFor();
+  if (JSON.stringify(p) !== JSON.stringify(_salPay)) { _salPay = p; recalcSalary(); }
 }
 
 const PAY_FIELDS = [
@@ -6443,10 +6465,23 @@ const PAY_FIELDS = [
 ];
 
 function openPaySettings() {
-  PAY_FIELDS.forEach(([k]) => { $('pay-' + k).value = _clinicPay[k]; });
+  const who = $('pay-who'), nurses = [...$('sal-nurse').options].map(o => o.value).filter(Boolean);
+  const esc = Layout.escHtml;
+  who.innerHTML = '<option value="">全診所</option>' + nurses.map(n =>
+    `<option value="${esc(n)}">${esc(n)}${_payOverrides[n] ? '（個人設定）' : ''}</option>`).join('');
+  who.value = nurses.includes($('sal-nurse').value) ? $('sal-nurse').value : '';
+  fillPaySettings();
+  $('pay-modal-overlay').classList.add('show');
+}
+function fillPaySettings() {
+  const nurse = $('pay-who').value, p = payFor(nurse), own = _payOverrides[nurse] || {};
+  PAY_FIELDS.forEach(([k]) => { $('pay-' + k).value = p[k]; });
+  $('pay-intro').textContent = nurse
+    ? `只有跟全診所不同的金額會存成${nurse}的個人設定，其餘跟著全診所的金額。已儲存的薪資單維持當時的金額，不會改變。`
+    : '新計算的薪資使用這些金額，有個人設定的護理師以她的金額為準。已儲存的薪資單維持當時的金額，不會改變。藥師的薪資單可個別調整。';
+  $('pay-reset-btn').style.display = nurse && Object.keys(own).length ? '' : 'none';
   $('pay-err').style.display = 'none';
   updatePayDerived();
-  $('pay-modal-overlay').classList.add('show');
 }
 
 function closePaySettings() {
@@ -6462,7 +6497,12 @@ function _readPayInputs() {
 }
 
 function updatePayDerived() {
-  const p = _readPayInputs();
+  const p = _readPayInputs(), nurse = $('pay-who').value;
+  PAY_FIELDS.forEach(([k]) => {
+    const differs = nurse && Number.isInteger(p[k]) && p[k] !== _clinicPay[k];
+    const shown = k === 'part_ot_after_agreed' ? (_clinicPay[k] ? '超過約定工時' : '超過 8 小時') : fmtNT(_clinicPay[k]);
+    $('pay-clinic-' + k).textContent = differs ? `個人設定・全診所 ${shown}` : '';
+  });
   const ok = PAY_FIELDS.every(([k]) => Number.isInteger(p[k]) && p[k] >= 0);
   $('pay-derived').textContent = ok
     ? `月薪合計 ${fmtNT(payFullMonthly(p))}（病假與到職日扣款依此計算）・加班基準時薪 ${fmtNT(payOtRate(p))} 元/h・兼職加班時薪 ${fmtNT(Math.ceil(payPartOtRate(p)))} 元/h（前 2 小時）、${fmtNT(Math.ceil(payPartOt2Rate(p)))} 元/h（之後）`
@@ -6478,20 +6518,44 @@ async function savePaySettings() {
     $('pay-err').style.display = '';
     return;
   }
+  const nurse = $('pay-who').value;
   const body = {};
-  PAY_FIELDS.forEach(([k, key]) => { body[key] = p[k]; });
+  PAY_FIELDS.forEach(([k, key]) => { if (!nurse || p[k] !== _clinicPay[k]) body[key] = p[k]; });
   const btn = $('pay-save-btn');
   btn.disabled = true;
   try {
-    await api('/api/admin/settings', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    _clinicPay = p;
-    if (!_salEditingId) { _salPay = _clinicPay; recalcSalary(); }
+    if (nurse) {
+      await savePayOverride(nurse, body);
+    } else {
+      await api('/api/admin/settings', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      _clinicPay = p;
+    }
+    salUseCurrentPay();
     closePaySettings();
   } catch (err) {
     $('pay-err').textContent = '儲存失敗：' + err.message;
     $('pay-err').style.display = '';
   } finally {
     btn.disabled = false;
+  }
+}
+
+async function savePayOverride(nurse, body) {
+  const res = await api('/api/admin/pay-overrides/' + encodeURIComponent(nurse),
+    { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  _payOverrides = {};
+  Object.entries(res.pay_overrides || {}).forEach(([n, o]) => { _payOverrides[n] = payFromSettings(o); });
+}
+async function resetPayOverride() {
+  const nurse = $('pay-who').value;
+  if (!nurse) return;
+  try {
+    await savePayOverride(nurse, {});
+    salUseCurrentPay();
+    fillPaySettings();
+  } catch (err) {
+    $('pay-err').textContent = '恢復失敗：' + err.message;
+    $('pay-err').style.display = '';
   }
 }
 
@@ -6546,9 +6610,9 @@ function salBlankRecord(keepStanding) {
     garn: $('sal-garn-chk').checked ? { den: parseInt($('sal-garn-den').value) || 3, floor: parseInt($('sal-garn-floor').value) || 0 } : null,
   } : {};
   return { id: null, attendance: 1, sick_days: 0, ot_entries: JSON.stringify({
-    ...prev, mode: _salMode, rows: [], extras: [], pay: _clinicPay,
+    ...prev, mode: _salMode, rows: [], extras: [], pay: payFor(nurse),
     bonus: { mode: 'fixed', scores: BONUS_CATS.map(() => 100), start: `${m}-01`, end: `${m}-${String(new Date(y, mo, 0).getDate()).padStart(2, '0')}` },
-    agreed_hours: localStorage.getItem('sal_agreed_h_' + nurse) || _clinicPay.part_hours || 4,
+    agreed_hours: localStorage.getItem('sal_agreed_h_' + nurse) || payFor(nurse).part_hours || 4,
     sat_h: localStorage.getItem('sal_sat_h_' + nurse) || '',
     sick_ins: parseInt(localStorage.getItem('sal_sick_ins_' + nurse)) || 0 }) };
 }
@@ -6784,7 +6848,7 @@ function initSalaryTab() {
   initBonusInline();
   loadSalaryHistory();
   loadClinicPay().then(() => {
-    if (!_salEditingId) { _salPay = _clinicPay; recalcSalary(); }
+    salUseCurrentPay();
     applyPhPayDefaults();
   });
 }
@@ -6806,7 +6870,7 @@ function setEditingRecord(id) {
   $('sal-new-btn').style.display = id ? '' : 'none';
   $('sal-save-btn').textContent = id ? '更新記錄' : '儲存薪資記錄';
   document.querySelectorAll('#sal-history-list .sal-hist-row').forEach(r => r.classList.toggle('selected', id != null && r.dataset.id == id));
-  if (!id && _salPay !== _clinicPay) { _salPay = _clinicPay; recalcSalary(); }
+  if (!id) salUseCurrentPay();
   if (!id && _salSatSched === null) loadSatSchedule();  // leaving an old slip: back to the 排班表
 }
 
