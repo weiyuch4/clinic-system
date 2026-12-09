@@ -2691,6 +2691,10 @@ def rename_nurse(old_name: str, new_name: str, clinic_id: int = 1) -> bool:
                 "UPDATE shifts SET nurse = %s WHERE nurse = %s AND clinic_id = %s",
                 (new_name, old_name, clinic_id),
             )
+    overrides = get_pay_overrides(clinic_id)
+    if old_name in overrides and old_name != new_name:
+        overrides[new_name] = overrides.pop(old_name)
+        update_clinic_settings({"pay_overrides": overrides}, clinic_id)
     return True
 
 
@@ -3398,6 +3402,27 @@ def update_clinic_settings(updates: dict, clinic_id: int = 1) -> dict:
                 (clinic_id, _json.dumps(merged)),
             )
     return merged
+
+
+# Per-nurse 薪資預設值: {nurse: {setting key: amount}} holding only the amounts that differ for her;
+# every other amount follows the clinic's pay_* settings.
+PAY_OVERRIDE_KEYS = ("pay_base", "pay_license", "pay_attendance", "pay_float_base",
+                     "pay_part_rate", "pay_part_hours", "pay_part_ot_after_agreed")
+
+
+def get_pay_overrides(clinic_id: int = 1) -> dict[str, dict]:
+    return dict(get_clinic_settings(clinic_id).get("pay_overrides") or {})
+
+
+def set_pay_override(nurse: str, values: dict, clinic_id: int = 1) -> dict[str, dict]:
+    """Replace one nurse's overrides; an empty dict removes her entry (she follows the clinic)."""
+    overrides = get_pay_overrides(clinic_id)
+    if values:
+        overrides[nurse] = values
+    else:
+        overrides.pop(nurse, None)
+    update_clinic_settings({"pay_overrides": overrides}, clinic_id)
+    return overrides
 
 
 SHIFT_SLOTS = ("早診", "午診", "晚診")
