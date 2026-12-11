@@ -1399,7 +1399,9 @@ def get_called_entries(clinic_id: int = 1) -> list[FollowupEntry]:
 
 
 def get_auto_excluded_entries(clinic_id: int = 1) -> list[ExcludedEntry]:
-    """Called entries older than auto_exclude_days → shown as auto-excluded."""
+    """Called entries older than auto_exclude_days → shown as auto-excluded.
+    處方 is left out: 處方 has no 已排除 list, and ExcludedEntry doesn't take that category,
+    so one 處方 second call older than auto_exclude_days used to make /api/report fail (500)."""
     days = get_clinic_settings(clinic_id)["auto_exclude_days"]
     cutoff = (date.today() - timedelta(days=days)).isoformat()
     with _conn() as conn:
@@ -1407,7 +1409,8 @@ def get_auto_excluded_entries(clinic_id: int = 1) -> list[ExcludedEntry]:
             cur.execute(
                 """SELECT chart_number, name, birth_date, disease_name, category, due_date,
                           days_overdue, mspt_stage, contact_reason, last_visit_date, contacted_at
-                   FROM contacts WHERE clinic_id=%s AND attempt=2 AND contacted_at <= %s""",
+                   FROM contacts WHERE clinic_id=%s AND attempt=2 AND contacted_at <= %s
+                     AND category <> '處方'""",
                 (clinic_id, cutoff),
             )
             rows = cur.fetchall()
